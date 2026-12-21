@@ -45,7 +45,6 @@
 
 .head-visual {
   overflow: hidden;
-  box-shadow: var(--shadow-2);
   min-width: 0;
 }
 
@@ -120,13 +119,13 @@
     gap: var(--s-2);
     padding: var(--s-2) var(--s-4);
     border-radius: var(--r-pill);
-    background: var(--cyan-soft);
+    background: var(--accent-soft);
     color: var(--text);
     font-size: var(--fs-sm);
   }
 
   app-icon {
-    color: var(--cyan);
+    color: var(--accent);
   }
 }
 
@@ -145,8 +144,8 @@
   background: var(--surface);
 
   .n {
-    font: 500 var(--fs-xs)/1.6 var(--font-display);
-    color: var(--cyan);
+    font: 500 var(--text-xs)/1.8 var(--font-outlier);
+    color: var(--accent);
   }
 
   h3 {

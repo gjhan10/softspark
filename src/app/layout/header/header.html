@@ -1,4 +1,4 @@
-<header class="header" [class.scrolled]="scrolled() || open()" (keydown)="trapFocus($event)">
+<header class="header" [class.menu-open]="open()" (keydown)="trapFocus($event)">
   <div class="container bar">
     <a routerLink="/" class="brand" aria-label="SoftSpark, ir al inicio">
       <img src="brand/softspark-mark-192.webp" alt="" width="36" height="36" />
@@ -7,15 +7,31 @@
 
     <nav class="nav" aria-label="Principal">
       <ul>
-        @for (l of links; track l.path) {
-          <li><a [routerLink]="l.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ l.label }}</a></li>
+        @for (g of nav; track g.id) {
+          <li (mouseenter)="g.items ? hoverIn(g.id) : null" (mouseleave)="g.items ? hoverOut() : null">
+            @if (g.items) {
+              <button
+                type="button"
+                class="nav-word"
+                [id]="'nav-btn-' + g.id"
+                [attr.aria-expanded]="panelId() === g.id"
+                [attr.aria-controls]="'nav-panel-' + g.id"
+                [class.active]="isActive(g)"
+                (click)="togglePanel(g.id)"
+              >
+                {{ g.label }} <app-icon name="chevron-down" [size]="16" class="chev" />
+              </button>
+            } @else {
+              <a class="nav-word" [routerLink]="g.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ g.label }}</a>
+            }
+          </li>
         }
       </ul>
     </nav>
 
     <div class="actions">
       <app-theme-toggle />
-      <a routerLink="/contacto" class="btn btn-primary btn-sm cta">Solicitar cotización</a>
+      <a routerLink="/contacto" class="btn btn-primary cta">Solicitar cotización</a>
       <button
         #toggleBtn
         type="button"
@@ -30,16 +46,78 @@
     </div>
   </div>
 
-  <div #panel id="menu-movil" class="panel" [class.open]="open()" [attr.inert]="open() ? null : ''">
+  <!-- Panel de escritorio: uno a la vez, a todo el ancho, sin sombra. -->
+  @for (g of nav; track g.id) {
+    @if (g.items) {
+      <div
+        class="mega"
+        [id]="'nav-panel-' + g.id"
+        [class.show]="panelId() === g.id"
+        [attr.inert]="panelId() === g.id ? null : ''"
+        (mouseenter)="keepPanel()"
+        (mouseleave)="hoverOut()"
+      >
+        <div class="container mega-in" [class.has-more]="g.more">
+          <div class="mega-main">
+            <a class="mega-head" [routerLink]="g.path">{{ g.label }} <app-icon name="arrow-right" [size]="16" class="icon-shift" /></a>
+            <ul class="mega-list" [class.rich]="g.items[0].desc">
+              @for (it of g.items; track it.label) {
+                <li>
+                  <a [routerLink]="it.path" [fragment]="it.fragment">
+                    @if (it.icon) {
+                      <span class="m-ico" aria-hidden="true"><app-icon [name]="it.icon" [size]="18" /></span>
+                    }
+                    <span class="m-txt">
+                      <span class="m-name">{{ it.label }}</span>
+                      @if (it.desc) {
+                        <span class="m-desc">{{ it.desc }}</span>
+                      }
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+          @if (g.more) {
+            <ul class="mega-more">
+              @for (m of g.more; track m.label) {
+                <li><a [routerLink]="m.path">{{ m.label }} <app-icon name="arrow-right" [size]="15" class="icon-shift" /></a></li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  <div #sheet id="menu-movil" class="sheet" [class.open]="open()" [attr.inert]="open() ? null : ''">
     <nav class="container" aria-label="Menú móvil">
-      <ul>
-        @for (l of mobileLinks; track l.path; let i = $index) {
-          <li [style.--i]="i">
-            <a [routerLink]="l.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ l.label }} <app-icon name="chevron-right" [size]="18" /></a>
+      <ul class="sheet-list">
+        <li><a routerLink="/" class="row" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Inicio</a></li>
+        @for (g of nav; track g.id) {
+          <li>
+            @if (g.items) {
+              <button type="button" class="row" [attr.aria-expanded]="isExpanded(g.id)" [attr.aria-controls]="'sheet-' + g.id" (click)="toggleGroup(g.id)">
+                {{ g.label }} <app-icon name="chevron-down" [size]="18" class="chev" />
+              </button>
+              <ul class="sub" [id]="'sheet-' + g.id" [hidden]="!isExpanded(g.id)">
+                <li><a [routerLink]="g.path" class="sub-row">Ver {{ g.label.toLowerCase() }}</a></li>
+                @for (it of g.items; track it.label) {
+                  <li><a [routerLink]="it.path" [fragment]="it.fragment" class="sub-row">{{ it.label }}</a></li>
+                }
+                @for (m of g.more ?? []; track m.label) {
+                  @if (m.path !== g.path) {
+                    <li><a [routerLink]="m.path" class="sub-row">{{ m.label }}</a></li>
+                  }
+                }
+              </ul>
+            } @else {
+              <a [routerLink]="g.path" class="row" routerLinkActive="active" ariaCurrentWhenActive="page">{{ g.label }}</a>
+            }
           </li>
         }
       </ul>
-      <a routerLink="/contacto" class="btn btn-primary btn-lg">Solicitar cotización</a>
+      <a routerLink="/contacto" class="btn btn-primary btn-lg sheet-cta">Solicitar cotización</a>
     </nav>
   </div>
 </header>

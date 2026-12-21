@@ -1,12 +1,13 @@
 export interface Faq {
   q: string;
   a: string;
-  topic: 'planes' | 'proyecto' | 'tecnico';
+  topic: 'planes' | 'proyecto' | 'servicios' | 'tecnico';
 }
 
 export const FAQ_TOPICS: { id: Faq['topic']; label: string }[] = [
   { id: 'planes', label: 'Planes y costes' },
   { id: 'proyecto', label: 'Cómo trabajamos' },
+  { id: 'servicios', label: 'Auditoría, consultoría y academia' },
   { id: 'tecnico', label: 'Aspectos técnicos' },
 ];
 
@@ -70,6 +71,31 @@ export const FAQS: Faq[] = [
     topic: 'proyecto',
     q: '¿Ofrecen mantenimiento y soporte?',
     a: 'El mantenimiento y las mejoras posteriores se pueden acordar como un servicio aparte, con condiciones definidas en el contrato.',
+  },
+  {
+    topic: 'servicios',
+    q: '¿Qué recibo en una auditoría de software?',
+    a: 'Un informe con los hallazgos ordenados por severidad y con la evidencia de cada uno, un mapa de la deuda técnica priorizado por impacto, recomendaciones técnicas concretas y un plan de mejora por fases. Los resultados se presentan en una reunión para resolver dudas. El alcance (código, arquitectura, base de datos, rendimiento o integraciones) se acuerda antes de empezar.',
+  },
+  {
+    topic: 'servicios',
+    q: '¿Qué necesitan para auditar mi sistema?',
+    a: 'Acceso de lectura al código fuente y a la documentación que exista y, si la revisión incluye datos o rendimiento, a un entorno de pruebas o a una copia de la base de datos. El acceso y la confidencialidad se acuerdan por escrito antes de empezar.',
+  },
+  {
+    topic: 'servicios',
+    q: '¿Cómo funcionan las sesiones de consultoría?',
+    a: 'Empezamos con una conversación para entender qué decisión tienes que tomar y con qué información cuentas. Después se agendan sesiones de trabajo y, al terminar cada una, recibes un resumen escrito con lo decidido y los siguientes pasos. El número de sesiones depende del caso y se acuerda antes.',
+  },
+  {
+    topic: 'servicios',
+    q: '¿Pueden revisar la arquitectura o la base de datos de un sistema que ya funciona?',
+    a: 'Sí. Revisamos cómo está organizado el sistema, el modelo de datos y las consultas más costosas, y proponemos cambios que se puedan aplicar sin detener la operación. Cada cambio se mide antes y después.',
+  },
+  {
+    topic: 'servicios',
+    q: '¿Los cursos de SoftSpark Academy tienen costo?',
+    a: 'Las rutas de Java backend son gratuitas y sin registro: están publicadas en el sitio de Jhan Gutierrez, fundador de SoftSpark. El certificado de los cursos es un reconocimiento de finalización, no una certificación oficial. Las mentorías personalizadas y las capacitaciones para equipos se conversan según el caso, y sus condiciones se acuerdan antes de empezar.',
   },
   {
     topic: 'tecnico',

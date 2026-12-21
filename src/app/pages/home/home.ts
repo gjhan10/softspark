@@ -2,79 +2,82 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Seo } from '../../core/seo.service';
 import { SITE } from '../../core/site.config';
-import { findProject } from '../../data/projects.data';
-import { SERVICES } from '../../data/services.data';
-import { TECH_GROUPS } from '../../data/tech.data';
+import { ACADEMY_COURSES, ACADEMY_TOTAL_LESSONS } from '../../data/academy.data';
+import { AREAS, CAPABILITIES, REASONS } from '../../data/areas.data';
+import { PROCESS } from '../../data/process.data';
+import { findProject, Project } from '../../data/projects.data';
 import { DEMO_MODULES } from '../../features/demo/demo-modules';
-import { Icon, type IconName } from '../../shared/icon/icon';
-import { Reveal } from '../../shared/reveal/reveal';
+import { Icon } from '../../shared/icon/icon';
+
+interface TechItem {
+  name: string;
+  /** Logotipo real (public/icons, CC0); sin logotipo permitido se escribe solo el nombre. */
+  icon?: string;
+  ink?: boolean;
+  wide?: boolean;
+}
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Icon, Reveal],
+  imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
   protected readonly site = SITE;
-  protected readonly services = SERVICES;
-  protected readonly tech = TECH_GROUPS;
-  protected readonly demos = DEMO_MODULES;
-  /** Bento: cada servicio con la captura real que mejor lo muestra. */
-  private readonly shots: Record<string, string> = {
-    'sistemas-empresariales': 'projects/lab-erp.webp',
-    'web-comercial': 'projects/softspark-inicio-desktop.webp',
-    'aplicaciones-web': 'projects/lab-proyectos.webp',
-    automatizacion: 'projects/lab-automatizacion.webp',
-    'web-esencial': 'projects/apuntes-leccion-desktop.webp',
-    'software-a-medida': 'projects/lab-inventario.webp',
-  };
-  protected readonly bento = ['sistemas-empresariales', 'aplicaciones-web', 'automatizacion', 'web-comercial', 'web-esencial', 'software-a-medida']
-    .map((id) => SERVICES.find((s) => s.id === id)!)
-    .map((s) => ({ ...s, img: this.shots[s.id] }));
-  protected readonly caseStudy = findProject('apuntes-java-backend')!;
+  protected readonly areas = AREAS;
+  protected readonly capabilities = CAPABILITIES;
+  protected readonly reasons = REASONS;
+  protected readonly process = PROCESS;
+  protected readonly courses = ACADEMY_COURSES;
+  protected readonly totalLessons = ACADEMY_TOTAL_LESSONS;
+  protected readonly demoCount = DEMO_MODULES.length;
+  protected readonly mailto = SITE.email ? `mailto:${SITE.email}?subject=${encodeURIComponent('Proyecto para SoftSpark')}` : null;
 
-  /** Diferenciadores: describen la forma real de trabajo, no métricas que no se pueden verificar. */
-  protected readonly reasons = [
+  /** Tres ejemplos por área para las tarjetas de servicios. */
+  protected readonly areaExamples: Record<string, string[]> = {
+    'desarrollo-de-software': ['ERP y CRM', 'APIs REST', 'Dashboards'],
+    'desarrollo-web': ['Landing pages', 'Webs corporativas', 'E-commerce'],
+    'arquitectura-y-bases-de-datos': ['Microservicios', 'Modelado de datos', 'Optimización SQL'],
+    'auditoria-de-software': ['Código fuente', 'Deuda técnica', 'Rendimiento'],
+    'consultoria-tecnologica': ['Selección de stack', 'Hojas de ruta', 'Startups'],
+    academia: ['Java y Spring Boot', 'Mentorías', 'Empresas'],
+  };
+
+  /** Solo lo que el equipo usa de verdad (ver tech.data.ts y el perfil del fundador). */
+  protected readonly tech: { label: string; mono: string; items: TechItem[] }[] = [
     {
-      icon: 'layers' as IconName,
-      title: 'Soluciones adaptadas a tu negocio',
-      text: 'Partimos de cómo trabaja tu equipo hoy y diseñamos el software alrededor de eso.',
+      label: 'Frontend',
+      mono: 'frontend/',
+      items: [{ name: 'Angular', icon: 'angular' }, { name: 'TypeScript', icon: 'typescript' }, { name: 'RxJS', icon: 'reactivex' }, { name: 'HTML y CSS', icon: 'html-5' }],
     },
     {
-      icon: 'server' as IconName,
-      title: 'Arquitectura que crece contigo',
-      text: 'Una primera versión acotada y una base preparada para sumar módulos, usuarios e integraciones.',
+      label: 'Backend',
+      mono: 'backend/',
+      items: [{ name: 'Java', icon: 'java' }, { name: 'Spring Boot', icon: 'spring' }, { name: 'Spring WebFlux', icon: 'spring' }, { name: 'OpenAPI', icon: 'openapi' }],
     },
     {
-      icon: 'code' as IconName,
-      title: 'Código mantenible',
-      text: 'Tipado, pruebas automatizadas, control de versiones y documentación de uso.',
+      label: 'Datos y mensajería',
+      mono: 'data/',
+      items: [{ name: 'SQL Server' }, { name: 'Oracle Database', icon: 'oracle', wide: true }, { name: 'MongoDB', icon: 'mongodb' }, { name: 'Redis', icon: 'redis' }, { name: 'Kafka', icon: 'kafka', ink: true }],
     },
     {
-      icon: 'compass' as IconName,
-      title: 'Diseño centrado en quien lo usa',
-      text: 'Flujos y pantallas validados antes de programar, accesibles y pensados también para el móvil.',
-    },
-    {
-      icon: 'plug' as IconName,
-      title: 'Integración con lo que ya usas',
-      text: 'Conectamos el nuevo sistema con tus herramientas mediante APIs, sin duplicar datos ni tareas.',
-    },
-    {
-      icon: 'users' as IconName,
-      title: 'Acompañamiento técnico directo',
-      text: 'Hablas con quien diseña y desarrolla tu proyecto, con avances que puedes probar.',
+      label: 'DevOps y nube',
+      mono: 'devops/',
+      items: [{ name: 'Docker', icon: 'docker' }, { name: 'Kubernetes', icon: 'kubernetes' }, { name: 'Microsoft Azure', icon: 'azure' }, { name: 'Git', icon: 'git-icon' }, { name: 'GitHub', icon: 'github', ink: true }],
     },
   ];
+
+  protected readonly featured: Project = findProject('apuntes-java-backend')!;
+  protected readonly concepts: Project[] = ['erp-distribuidora', 'crm-equipo-comercial'].map((s) => findProject(s)!);
 
   constructor() {
     const seo = inject(Seo);
     seo.set({
       title: 'Inicio',
       description:
-        'SoftSpark diseña y desarrolla páginas web, aplicaciones, sistemas empresariales (ERP y CRM), APIs y automatizaciones a medida para negocios en Perú y otros países.',
+        'SoftSpark diseña, desarrolla y optimiza software: aplicaciones web, sistemas empresariales, arquitectura y bases de datos, auditoría técnica, consultoría y formación en Java.',
       path: '',
     });
     seo.organization();

@@ -128,7 +128,7 @@
   .ans {
     display: flex;
     gap: var(--s-2);
-    color: var(--cyan);
+    color: var(--accent);
 
     app-icon {
       margin-top: var(--s-1);
@@ -136,7 +136,8 @@
   }
 }
 
-.wz {
+.wz app-wizard {
+  display: block;
   max-width: 940px;
 }
 
@@ -193,5 +194,63 @@
   .assist-head .head-copy {
     position: sticky;
     top: calc(var(--header-h) + 32px);
+  }
+}
+
+/* Otras áreas: auditoría, consultoría, arquitectura y academia */
+.more {
+  list-style: none;
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+
+.more-card {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  height: 100%;
+  padding: var(--s-5);
+  color: inherit;
+  text-decoration: none;
+
+  h3 {
+    font-size: var(--text-title);
+  }
+
+  p {
+    color: var(--text-2);
+  }
+
+  .ico {
+    margin-bottom: var(--s-2);
+  }
+
+  &:hover {
+    border-color: var(--line-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+  color: var(--accent);
+  font-weight: 500;
+
+  .icon-shift {
+    transition: transform var(--t-fast) var(--ease);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more-card:hover .icon-shift {
+    transform: translateX(3px);
   }
 }

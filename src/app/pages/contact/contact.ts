@@ -60,7 +60,7 @@ import { Icon } from '../../shared/icon/icon';
     .small { color: var(--text-2); font-size: var(--fs-sm); }
     .steps { list-style: none; display: grid; gap: var(--s-3); font-size: var(--fs-sm); color: var(--text-2); }
     .steps li { display: grid; grid-template-columns: 24px 1fr; gap: var(--s-3); align-items: start; }
-    .steps span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--surface-3); font: 600 var(--fs-2xs) var(--font-display); color: var(--cyan); }
+    .steps span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--surface-3); font: 500 var(--text-xs) / 1 var(--font-outlier); color: var(--accent); }
     .link { overflow-wrap: anywhere; }
     @media (min-width: 1000px) { .layout { grid-template-columns: 1fr 340px; } .side { position: sticky; top: calc(var(--header-h) + 24px); } }
   `,

@@ -35,7 +35,7 @@ export const PROJECTS: Project[] = [
     name: 'Apuntes interactivos de Java backend',
     kind: 'publicado',
     category: 'Aplicación web',
-    summary: 'Plataforma educativa con 5 rutas y 192 lecciones de Java, Spring Boot, WebFlux, patrones de diseño y microservicios.',
+    summary: 'Plataforma educativa con 5 rutas y 206 lecciones de Java, Spring Boot, WebFlux, patrones de diseño y microservicios.',
     context: 'Proyecto propio de Jhan Gutierrez, fundador de SoftSpark. Publicado y en uso.',
     problem: 'El material para aprender Java backend suele estar disperso, sin práctica guiada y sin forma de saber cuánto se ha avanzado. Además, el contenido de una aplicación de una sola página no siempre es visible para los buscadores.',
     solution: 'Una aplicación web estática donde cada lección tiene su propia URL prerenderizada, con ejemplos que se pueden editar y ejecutar, evaluaciones con la respuesta explicada y el progreso guardado en el navegador, sin necesidad de cuentas ni servidor.',

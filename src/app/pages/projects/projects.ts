@@ -16,8 +16,8 @@ type Filter = 'Todos' | ProjectCategory;
   template: `
     <header class="page-head">
       <div class="container">
-        <h1>De ideas a productos digitales.</h1>
-        <p class="lead">Proyectos publicados y casos conceptuales. Cada uno indica qué es: no mostramos clientes ni resultados que no podamos respaldar.</p>
+        <h1>Proyectos y casos de estudio</h1>
+        <p class="lead">Proyectos publicados y casos conceptuales, cada uno con el problema, la solución y la tecnología. Cada ficha indica qué es: no mostramos clientes ni resultados que no podamos respaldar.</p>
       </div>
     </header>
 
@@ -30,16 +30,19 @@ type Filter = 'Todos' | ProjectCategory;
       <p class="sr-only" aria-live="polite">{{ visible().length }} proyectos</p>
 
       @if (published().length) {
-        <h2 class="group-t"><span class="dot pub"></span> Publicados</h2>
+        <div class="group-head">
+          <h2 class="group-t">Publicados</h2>
+          <p class="group-p">Productos reales y en línea, construidos por el equipo de SoftSpark.</p>
+        </div>
         <div class="grid">
           @for (p of published(); track p.slug; let i = $index) {
             <a class="surface-card card big" [routerLink]="['/proyectos', p.slug]" [appReveal]="i">
               <app-project-visual [project]="p" class="vis" />
               <div class="copy">
+                <div class="meta"><span class="kind pub">Publicado</span><span class="mono-label">{{ p.category }}</span></div>
                 <h3>{{ p.name }}</h3>
-                <div class="meta"><span class="badge pub">Publicado</span><span>{{ p.category }}</span></div>
                 <p>{{ p.summary }}</p>
-                <ul class="tech">@for (t of p.tech.slice(0, 4); track t) {<li>{{ t }}</li>}</ul>
+                <ul class="tech" aria-label="Tecnologías">@for (t of p.tech.slice(0, 4); track t) {<li class="chip-tech">{{ t }}</li>}</ul>
                 <span class="more">Ver el caso <app-icon name="arrow-right" [size]="16" class="icon-shift" /></span>
               </div>
             </a>
@@ -48,16 +51,19 @@ type Filter = 'Todos' | ProjectCategory;
       }
 
       @if (concepts().length) {
-        <h2 class="group-t"><span class="dot"></span> Casos conceptuales</h2>
-        <p class="group-p">Ejemplos de lo que podemos construir, con datos ficticios. Varios tienen una demo que puedes probar en el Lab.</p>
+        <div class="group-head">
+          <h2 class="group-t">Casos conceptuales</h2>
+          <p class="group-p">Ejemplos de lo que podemos construir, con datos ficticios. No son trabajos entregados a clientes; varios tienen una demo que puedes probar en el Lab.</p>
+        </div>
         <div class="grid two">
           @for (p of concepts(); track p.slug; let i = $index) {
             <a class="surface-card card" [routerLink]="['/proyectos', p.slug]" [appReveal]="i % 2">
               <app-project-visual [project]="p" class="vis" />
               <div class="copy">
+                <div class="meta"><span class="kind">Caso conceptual</span><span class="mono-label">{{ p.category }}</span></div>
                 <h3>{{ p.name }}</h3>
-                <div class="meta"><span class="badge">Concepto</span><span>{{ p.category }}</span></div>
                 <p>{{ p.summary }}</p>
+                <ul class="tech" aria-label="Stack propuesto">@for (t of p.tech.slice(0, 4); track t) {<li class="chip-tech">{{ t }}</li>}</ul>
                 <span class="more">Ver el caso <app-icon name="arrow-right" [size]="16" class="icon-shift" /></span>
               </div>
             </a>
@@ -74,26 +80,26 @@ type Filter = 'Todos' | ProjectCategory;
   `,
   styles: `
     .filters { margin-bottom: var(--s-6); }
-    .count { margin-left: 4px; font: 500 var(--fs-label) var(--font-display); color: var(--text-3); }
-    .group-t { display: flex; align-items: center; gap: var(--s-3); font-size: var(--text-section); margin: var(--s-6) 0 var(--s-3); }
-    .group-p { color: var(--text-2); margin: calc(var(--s-2) * -1) 0 var(--s-5); max-width: 62ch; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px dashed var(--text-3); }
-    .dot.pub { border: 0; background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+    .count { margin-left: 4px; font: 500 var(--text-xs) / 1 var(--font-outlier); color: var(--text-3); }
+    .group-head { display: grid; gap: var(--s-2); margin: var(--s-7) 0 var(--s-5); }
+    .group-t { font-size: var(--text-2xl); }
+    .group-p { color: var(--text-2); max-width: 62ch; }
     .grid { display: grid; gap: var(--s-5); }
-    .card { display: grid; overflow: hidden; color: inherit; text-decoration: none; }
-    .vis { background: var(--brand-gradient-soft); border-bottom: 1px solid var(--line); }
-    .copy { display: grid; gap: var(--s-3); align-content: center; padding: var(--s-5) var(--s-6) var(--s-6); }
-    .meta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; font: 500 var(--fs-label) var(--font-display); letter-spacing: .08em; color: var(--text-3); }
-    .badge { padding: 3px 9px; border-radius: var(--r-pill); border: 1px dashed var(--line-strong); color: var(--text-2); }
-    .badge.pub { border: 0; background: var(--ok-soft); color: var(--ok); }
-    h3 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); letter-spacing: -0.03em; }
+    .card { display: grid; grid-template-rows: auto 1fr; overflow: hidden; color: inherit; text-decoration: none; }
+    .vis { background: var(--color-paper-2); border-bottom: 1px solid var(--line); }
+    .copy { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-5) var(--s-6) var(--s-6); }
+    .big .copy { align-content: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; }
+    .meta .mono-label { color: var(--text-3); }
+    .kind { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--s-2); border-radius: var(--r-pill); border: 1px solid var(--line-strong); font: 500 var(--text-xs) / 1 var(--font-body); color: var(--text-2); }
+    .kind.pub { border-color: transparent; background: var(--ok-soft); color: var(--ok); }
+    h3 { font-size: var(--text-title); }
+    .big h3 { font-size: var(--text-2xl); }
     .copy p { color: var(--text-2); }
     .tech { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
-    .tech li { padding: 3px 9px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-2xs); color: var(--text-2); }
-    .more { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--accent); font-weight: 600; font-size: var(--fs-sm); }
+    .more { display: inline-flex; align-items: center; gap: var(--s-1); margin-top: var(--s-1); color: var(--accent); font-weight: 500; }
     .icon-shift { transition: transform var(--t-fast) var(--ease); }
-    .card:hover .icon-shift { transform: translateX(3px); }
-    .card:hover .vis { transform: none; }
+    @media (hover: hover) and (pointer: fine) { .card:hover .icon-shift { transform: translateX(3px); } }
     @media (min-width: 900px) {
       .big { grid-template-columns: 1.25fr 1fr; }
       .big .vis { border-bottom: 0; border-right: 1px solid var(--line); }

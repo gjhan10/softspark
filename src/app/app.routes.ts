@@ -3,6 +3,9 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home').then((m) => m.Home) },
   { path: 'servicios', loadComponent: () => import('./pages/services/services').then((m) => m.Services) },
+  { path: 'servicios/:area', loadComponent: () => import('./pages/area-detail/area-detail').then((m) => m.AreaDetail) },
+  { path: 'academia', loadComponent: () => import('./pages/academy/academy').then((m) => m.Academy) },
+  { path: 'nosotros', loadComponent: () => import('./pages/about/about').then((m) => m.About) },
   { path: 'soluciones', loadComponent: () => import('./pages/solutions/solutions').then((m) => m.Solutions) },
   { path: 'soluciones/:slug', loadComponent: () => import('./pages/solution-detail/solution-detail').then((m) => m.SolutionDetail) },
   { path: 'proyectos', loadComponent: () => import('./pages/projects/projects').then((m) => m.Projects) },

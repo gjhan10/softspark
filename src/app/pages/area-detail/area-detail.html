@@ -1,0 +1,182 @@
+@if (a(); as a) {
+  <header class="page-head">
+    <div class="container head-grid hero">
+      <div class="hero-copy">
+        <app-breadcrumbs [items]="[{ label: 'Servicios', path: '/servicios' }, { label: a.name }]" />
+        <span class="mono-label">{{ a.label }}</span>
+        <h1>{{ a.name }}</h1>
+        <p class="lead">{{ a.intro }}</p>
+        <div class="head-ctas">
+          <a routerLink="/contacto" [queryParams]="{ tipo: a.cta.quoteType }" class="btn btn-primary btn-lg">{{ a.cta.label }} <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+          @if (isAudit()) {
+            <a routerLink="." fragment="informe" class="btn btn-secondary btn-lg">Qué recibes</a>
+          } @else {
+            <a routerLink="/proceso" class="btn btn-secondary btn-lg">Cómo trabajamos</a>
+          }
+        </div>
+      </div>
+      <app-area-visual class="hero-visual" [slug]="a.slug" />
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="svc-t">
+    <div class="container">
+      <div class="sec-head">
+        <span class="mono-label">Servicios del área</span>
+        <h2 id="svc-t">Qué hacemos</h2>
+        <p>{{ a.summary }}</p>
+      </div>
+      <ol class="svc-list">
+        @for (s of a.services; track s; let i = $index) {
+          <li><span class="n">{{ pad(i) }}</span>{{ s }}</li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section ground-alt" aria-labelledby="who-t">
+    <div class="container split">
+      <div class="who">
+        <span class="mono-label">Para quién</span>
+        <h2 id="who-t">Para quién es</h2>
+        <p class="lead">{{ a.forWhom }}</p>
+      </div>
+      <div class="cases">
+        <h3 class="sub">Casos típicos</h3>
+        <ul class="tiles">
+          @for (e of a.examples; track e.title) {
+            <li class="tile">
+              <h4>{{ e.title }}</h4>
+              <p>{{ e.text }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  @if (isAudit()) {
+    <section class="section ground-dark report" id="informe" aria-labelledby="rep-t">
+      <div class="container">
+        <div class="sec-head">
+          <span class="mono-label">Evaluación profesional</span>
+          <h2 id="rep-t">Un informe que tu equipo puede ejecutar</h2>
+          <p>Revisamos el sistema con criterios explícitos. Cada hallazgo lleva evidencia, severidad y una recomendación concreta, para que decidas con datos qué atender primero.</p>
+        </div>
+        <div class="rep-grid">
+          <div>
+            <h3 class="sub">Qué evaluamos</h3>
+            <ul class="scope">
+              @for (c of auditScope; track c.title) {
+                <li>
+                  <app-icon [name]="c.icon" [size]="20" />
+                  <div><strong>{{ c.title }}</strong><span>{{ c.text }}</span></div>
+                </li>
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="sub">Qué recibes</h3>
+            <ol class="deliv">
+              @for (d of a.deliverables; track d; let i = $index) {
+                <li><span class="n">{{ pad(i) }}</span>{{ d }}</li>
+              }
+            </ol>
+            <h3 class="sub sev-t">Cómo clasificamos los hallazgos</h3>
+            <dl class="sev-list">
+              @for (s of severities; track s.level) {
+                <div><dt><span class="sev" [attr.data-sev]="s.level">{{ s.level }}</span></dt><dd>{{ s.text }}</dd></div>
+              }
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section-tight" aria-labelledby="tech-t">
+      <div class="container tech-row">
+        <h2 id="tech-t" class="sub-h2">Tecnologías que revisamos</h2>
+        <ul class="chips-row" aria-label="Tecnologías">
+          @for (t of a.tech; track t) {
+            <li class="chip-tech">{{ t }}</li>
+          }
+        </ul>
+      </div>
+    </section>
+  } @else {
+    <section class="section" aria-labelledby="del-t">
+      <div class="container split">
+        <div class="del">
+          <span class="mono-label">Entregables</span>
+          <h2 id="del-t">Qué recibes</h2>
+          <ol class="deliv">
+            @for (d of a.deliverables; track d; let i = $index) {
+              <li><span class="n">{{ pad(i) }}</span>{{ d }}</li>
+            }
+          </ol>
+        </div>
+        <div class="tech">
+          <h3 class="sub">Tecnologías</h3>
+          <p class="note">Las que usamos a diario en esta área. Si tu proyecto ya tiene un stack, partimos de él.</p>
+          <ul class="chips-row" aria-label="Tecnologías">
+            @for (t of a.tech; track t) {
+              <li class="chip-tech">{{ t }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (solutions().length) {
+    <section class="section ground-alt" aria-labelledby="sol-t">
+      <div class="container">
+        <div class="sec-head">
+          <span class="mono-label">Catálogo</span>
+          <h2 id="sol-t">Soluciones relacionadas</h2>
+          <p>Puntos de partida ya definidos, con módulos y alcance, que adaptamos a tu operación.</p>
+        </div>
+        <ul class="tiles grid-3">
+          @for (s of solutions(); track s.slug) {
+            <li class="tile lift linked">
+              <app-icon [name]="s.icon" [size]="22" class="t-icon" />
+              <h3><a [routerLink]="['/soluciones', s.slug]" class="stretched">{{ s.name }}</a></h3>
+              <p>{{ s.summary }}</p>
+              <span class="go" aria-hidden="true">Ver solución <app-icon name="arrow-right" [size]="16" /></span>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+  }
+
+  <section class="section" [class.ground-alt]="!solutions().length" aria-labelledby="rel-t">
+    <div class="container">
+      <div class="rel-head">
+        <h2 id="rel-t">Servicios relacionados</h2>
+        <a routerLink="/servicios" class="link">Ver todos los servicios <app-icon name="arrow-right" [size]="16" class="icon-shift" /></a>
+      </div>
+      <ul class="tiles grid-4">
+        @for (o of others(); track o.slug) {
+          <li class="tile lift linked">
+            <app-icon [name]="o.icon" [size]="22" class="t-icon" />
+            <span class="t-label">{{ o.label }}</span>
+            <h3><a [routerLink]="o.path" class="stretched">{{ o.name }}</a></h3>
+            <p>{{ o.summary }}</p>
+            <span class="go" aria-hidden="true">Conocer más <app-icon name="arrow-right" [size]="16" /></span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <app-cta-band [title]="closing().title" [text]="closing().text" [action]="a.cta.label" [tipo]="a.cta.quoteType" />
+} @else {
+  <section class="page-head">
+    <div class="container">
+      <app-breadcrumbs [items]="[{ label: 'Servicios', path: '/servicios' }, { label: 'No encontrado' }]" />
+      <h1>No encontramos ese servicio</h1>
+      <p class="lead">Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+      <a routerLink="/servicios" class="btn btn-primary">Ver los servicios</a>
+    </div>
+  </section>
+}

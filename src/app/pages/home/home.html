@@ -1,119 +1,271 @@
-<section class="stage-wrap" aria-labelledby="hero-t">
-  <div class="stage hero">
-    <div class="stage-text">
-      <h1 id="hero-t" class="display">Construimos tecnología que transforma negocios.</h1>
-      <p class="lead">Webs, aplicaciones, ERP, CRM y automatización hechos para tu operación. Pruébalos antes de contratar.</p>
+<!-- Portada SoftSpark 3 · tipo: software (empresa de ingeniería de software) · un tema por pantalla:
+     hero oscuro con el ecosistema · capacidades · servicios (6 áreas) · tecnologías (oscuro) · proyectos ·
+     metodología · por qué SoftSpark · academia (oscuro) · cierre de conversión. El hero entra una vez al cargar. -->
+<section class="hero ground-dark" aria-labelledby="hero-t">
+  <svg class="trace" viewBox="0 0 640 360" aria-hidden="true" preserveAspectRatio="xMaxYMin slice">
+    <defs>
+      <linearGradient id="hero-g" x1="0" x2="1"><stop offset="0" stop-color="#267bff" /><stop offset=".55" stop-color="#8057f5" /><stop offset="1" stop-color="#45d5e8" /></linearGradient>
+    </defs>
+    <path d="M40 360 C 220 350 250 200 400 200 S 560 80 640 70" />
+    <path d="M160 360 C 300 340 330 260 450 250 S 590 160 640 150" />
+  </svg>
+
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <p class="mono-label kicker"><span class="dot" aria-hidden="true"></span>Software Engineering &amp; Digital Solutions</p>
+      <h1 id="hero-t">Convertimos desafíos tecnológicos en soluciones de software.</h1>
+      <p class="lead">Diseñamos, desarrollamos y optimizamos soluciones tecnológicas que impulsan negocios, automatizan procesos y transforman ideas en productos digitales.</p>
       <div class="hero-ctas">
-        <a routerLink="/contacto" class="btn btn-glow btn-lg">Solicitar cotización</a>
-        <a routerLink="/lab" class="btn btn-ghost-dark btn-lg">Probar las demos <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+        <a routerLink="/contacto" class="btn btn-primary btn-lg">Hablemos de tu proyecto <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+        <a routerLink="/servicios" class="btn btn-secondary btn-lg">Explorar servicios</a>
       </div>
-      @if (site.availableForProjects) {
-        <p class="avail"><span class="dot" aria-hidden="true"></span> Disponibles para nuevos proyectos</p>
-      }
+      <p class="hero-fact">Java, Spring Boot y Angular en producción · <a routerLink="/lab" class="link">{{ demoCount }} demos para probar en el Lab</a></p>
     </div>
 
-    <div class="showcase">
-      <img class="shot-side left" src="projects/lab-crm.webp" alt="" width="1312" height="820" decoding="async" />
-      <img class="shot-side right" src="projects/lab-automatizacion.webp" alt="" width="1312" height="820" decoding="async" />
-      <img class="shot-main" src="projects/lab-panel.webp" alt="Dashboard empresarial de la demo del Lab: ventas del mes, oportunidades, stock bajo y pedidos recientes, con datos ficticios" width="1312" height="820" fetchpriority="high" decoding="async" />
+    <div class="eco" role="img" aria-label="Ecosistema de una solución de SoftSpark: el panel de una aplicación web conectado a una API en Spring Boot, servicios en Java y una base de datos">
+      <div class="win">
+        <div class="win-bar" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="win-title">panel · demo del Lab</span>
+        </div>
+        <img src="projects/lab-panel.webp" alt="" width="1312" height="820" fetchpriority="high" decoding="async" />
+      </div>
+
+      <div class="term" aria-hidden="true">
+        <span class="t-line"><b>POST</b> /api/v1/pedidos</span>
+        <span class="t-line ok">201 Created · stock reservado</span>
+      </div>
+
+      <ol class="rail" aria-hidden="true">
+        <li><img src="icons/angular.svg" alt="" width="20" height="20" /><span>web</span></li>
+        <li><img src="icons/spring.svg" alt="" width="20" height="20" /><span>api</span></li>
+        <li><img src="icons/java.svg" alt="" width="20" height="20" /><span>servicios</span></li>
+        <li><app-icon name="database" [size]="20" /><span>datos</span></li>
+      </ol>
     </div>
   </div>
 </section>
 
-<section class="section bento-sec" aria-labelledby="what-t">
+<section class="section caps" aria-labelledby="caps-t">
   <div class="container">
-    <div class="split-head" appReveal>
-      <h2 id="what-t">Lo que construimos</h2>
-      <p class="lead">Seis líneas de trabajo. Cada captura es software real que puedes abrir en el Lab.</p>
+    <div class="sec-head">
+      <p class="mono-label">// capacidades</p>
+      <h2 id="caps-t">Ingeniería de software de punta a punta.</h2>
+      <p>Del frontend a la base de datos y del diagnóstico a la formación: cubrimos cada capa de un sistema con el mismo criterio técnico.</p>
     </div>
-    <ul class="bento">
-      @for (s of bento; track s.id; let i = $index) {
-        <li [class]="'tile t' + i" [appReveal]="i">
-          <a [routerLink]="'/servicios'" [fragment]="s.id" class="tile-link">
-            <span class="tile-text">
-              <span class="tile-name">{{ s.name }}</span>
-              <span class="tile-benefit">{{ s.benefit }}</span>
+    <ul class="caps-grid">
+      @for (c of capabilities; track c.label) {
+        <li>
+          <span class="cap-ico" aria-hidden="true"><app-icon [name]="c.icon" [size]="20" /></span>
+          <span class="mono-label">{{ c.label }}</span>
+          <h3>{{ c.name }}</h3>
+          <p>{{ c.text }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section ground-alt svc" aria-labelledby="svc-t">
+  <div class="container">
+    <div class="sec-head">
+      <p class="mono-label">// servicios</p>
+      <h2 id="svc-t">Seis áreas, un mismo estándar de ingeniería.</h2>
+      <p>Cada área tiene su página con el alcance, los entregables y la forma de cotizarla. Empieza por la que se parezca a tu necesidad.</p>
+    </div>
+    <ul class="svc-grid">
+      @for (a of areas; track a.slug) {
+        <li>
+          <a [routerLink]="a.path" class="svc-card lift" [class.academy]="a.slug === 'academia'">
+            <span class="svc-top">
+              <span class="svc-ico" aria-hidden="true"><app-icon [name]="a.icon" [size]="22" /></span>
+              <span class="mono-label">{{ a.code }} · {{ a.label }}</span>
             </span>
-            <span class="tile-media" aria-hidden="true">
-              <img [src]="s.img" alt="" width="1312" height="820" loading="lazy" decoding="async" />
+            <span class="svc-name">{{ a.name }}</span>
+            <span class="svc-sum">{{ a.summary }}</span>
+            <span class="svc-ex">
+              @for (e of areaExamples[a.slug]; track e) {
+                <span class="chip-tech">{{ e }}</span>
+              }
             </span>
+            <span class="svc-more">Conocer más <app-icon name="arrow-right" [size]="16" class="icon-shift" /></span>
           </a>
         </li>
       }
     </ul>
-    <p class="assist">¿No sabes cuál necesitas? <a routerLink="/que-necesito" class="link">Cuéntaselo a Spark Assistant</a></p>
+    <p class="svc-foot">¿No sabes cuál encaja? <a routerLink="/que-necesito" class="link">Cuéntaselo a Spark Assistant</a> o mira el <a routerLink="/soluciones" class="link">catálogo de soluciones</a>.</p>
   </div>
 </section>
 
-<section class="section case" aria-labelledby="case-t">
-  <div class="container case-grid">
-    <div class="case-text" appReveal>
-      <h2 id="case-t">{{ caseStudy.name }}</h2>
-      <p class="lead">{{ caseStudy.summary }}</p>
-      <dl class="case-ba">
-        <div><dt>Antes</dt><dd>{{ caseStudy.problem }}</dd></div>
-        <div><dt>Después</dt><dd>{{ caseStudy.solution }}</dd></div>
-      </dl>
-      <a [routerLink]="['/proyectos', caseStudy.slug]" class="btn btn-secondary">Leer el caso <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+<section class="section ground-dark tech" aria-labelledby="tech-t">
+  <div class="container">
+    <div class="sec-head">
+      <p class="mono-label">// stack</p>
+      <h2 id="tech-t">Tecnologías que usamos a diario.</h2>
+      <p>Mostramos solo lo que usamos en proyectos reales. Si tu caso pide otra tecnología, lo decimos en la propuesta antes de empezar.</p>
     </div>
-    <div class="devices" appReveal="1">
-      <img class="desk" [src]="caseStudy.images!.desktop" [alt]="caseStudy.images!.alt" width="1280" height="800" loading="lazy" decoding="async" />
-      <img class="phone" src="projects/apuntes-curso-mobile.webp" alt="" width="390" height="844" loading="lazy" decoding="async" />
+    <div class="tech-grid">
+      @for (g of tech; track g.label) {
+        <div class="tech-col">
+          <h3><span class="mono-label">{{ g.mono }}</span> {{ g.label }}</h3>
+          <ul>
+            @for (t of g.items; track t.name) {
+              <li>
+                <span class="logo" [class.wide]="t.wide" aria-hidden="true">
+                  @if (t.icon) {
+                    <img [src]="'icons/' + t.icon + '.svg'" alt="" [class.ink]="t.ink" loading="lazy" decoding="async" />
+                  } @else {
+                    <app-icon name="database" [size]="20" />
+                  }
+                </span>
+                <span class="t-name">{{ t.name }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </div>
+    <p class="tm">Los nombres y logotipos de productos son marcas de sus respectivos dueños.</p>
   </div>
 </section>
 
-<section class="stage-wrap" aria-labelledby="lab-t">
-  <div class="stage lab">
-    <div class="split-head">
-      <h2 id="lab-t">Pruébalo en el Lab</h2>
-      <p class="lead">Siete demos con datos ficticios que funcionan en tu navegador, sin registro.</p>
+<section class="section proj" aria-labelledby="proj-t">
+  <div class="container">
+    <div class="sec-head">
+      <p class="mono-label">// proyectos</p>
+      <h2 id="proj-t">Trabajo publicado y casos que puedes abrir.</h2>
+      <p>Proyectos reales en línea y casos conceptuales construidos sobre las demos del Lab, siempre identificados como tales.</p>
     </div>
-    <ul class="demo-grid">
-      @for (m of demos; track m.id; let i = $index) {
-        <li [class.wide]="i < 2">
-          <a [routerLink]="['/demo', m.id]" class="demo-card">
-            <img [src]="'projects/lab-' + m.id + '.webp'" [alt]="'Captura de la demo: ' + m.label" width="1312" height="820" loading="lazy" decoding="async" />
-            <span class="demo-meta">
-              <app-icon [name]="m.icon" [size]="18" />
-              <span class="demo-name">{{ m.label }}</span>
-            </span>
-            <span class="demo-desc">{{ m.desc }}</span>
+
+    <article class="feat" aria-labelledby="feat-t">
+      <div class="feat-text">
+        <p class="badges"><span class="badge pub">Publicado</span><span class="badge">{{ featured.category }}</span></p>
+        <h3 id="feat-t">{{ featured.name }}</h3>
+        <p class="feat-sum">{{ featured.summary }}</p>
+        <dl class="ps">
+          <div><dt>Problema</dt><dd>{{ featured.problem }}</dd></div>
+          <div><dt>Solución</dt><dd>{{ featured.solution }}</dd></div>
+        </dl>
+        <p class="chips">
+          @for (t of featured.tech.slice(0, 5); track t) {
+            <span class="chip-tech">{{ t }}</span>
+          }
+        </p>
+        <a [routerLink]="['/proyectos', featured.slug]" class="link">Ver el caso completo <app-icon name="arrow-right" [size]="16" class="icon-shift" /></a>
+      </div>
+      <a class="feat-media" [routerLink]="['/proyectos', featured.slug]" aria-hidden="true" tabindex="-1">
+        <img class="desk" [src]="featured.images!.desktop" alt="" width="1280" height="800" loading="lazy" decoding="async" />
+        <img class="phone" [src]="featured.images!.mobile" alt="" width="390" height="844" loading="lazy" decoding="async" />
+      </a>
+    </article>
+
+    <ul class="concepts">
+      @for (p of concepts; track p.slug) {
+        <li>
+          <a [routerLink]="['/proyectos', p.slug]" class="concept lift">
+            <span class="c-media"><img [src]="p.images!.desktop" [alt]="p.images!.alt" width="1312" height="820" loading="lazy" decoding="async" /></span>
+            <span class="badges"><span class="badge concept-b">Concepto</span><span class="badge">{{ p.category }}</span></span>
+            <span class="c-name">{{ p.name }}</span>
+            <span class="c-sum">{{ p.summary }}</span>
           </a>
         </li>
       }
     </ul>
+
+    <p class="proj-foot">
+      <a routerLink="/proyectos" class="link">Ver todos los proyectos <app-icon name="arrow-right" [size]="16" class="icon-shift" /></a>
+      <a routerLink="/lab" class="link">Probar la demo interactiva <app-icon name="arrow-right" [size]="16" class="icon-shift" /></a>
+    </p>
+  </div>
+</section>
+
+<section class="section ground-alt method" aria-labelledby="method-t">
+  <div class="container">
+    <div class="sec-head">
+      <p class="mono-label">// metodología</p>
+      <h2 id="method-t">Un proceso claro, de la idea a la evolución.</h2>
+      <p>Siete fases, cada una con un entregable al cerrarla: sabes en qué punto está tu proyecto y qué viene después.</p>
+    </div>
+    <div class="steps-wrap">
+    <ol class="steps">
+      @for (s of process; track s.title; let i = $index) {
+        <li>
+          <span class="step-n" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <span class="mono-label">{{ s.label }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.desc }}</p>
+        </li>
+      }
+    </ol>
+    <a routerLink="/proceso" class="step-cta lift">
+      <strong>Qué recibes al cerrar cada fase</strong>
+      <span>Ver el proceso completo <app-icon name="arrow-right" [size]="16" class="icon-shift" /></span>
+    </a>
+    </div>
   </div>
 </section>
 
 <section class="section why" aria-labelledby="why-t">
-  <div class="container">
-    <div class="split-head" appReveal>
-      <h2 id="why-t">Por qué trabajar con nosotros</h2>
-      <p class="lead">Hablas con quien diseña y programa tu sistema, de principio a fin.</p>
+  <div class="container why-grid">
+    <div class="why-head">
+      <p class="mono-label">// por qué softspark</p>
+      <h2 id="why-t">Por qué elegir SoftSpark.</h2>
+      <p>Sin cifras que no podamos demostrar: esto es lo que vas a encontrar al trabajar con nosotros.</p>
+      <a routerLink="/nosotros" class="link">Conoce quiénes somos <app-icon name="arrow-right" [size]="16" class="icon-shift" /></a>
     </div>
-    <ol class="reasons">
-      @for (d of reasons; track d.title; let i = $index) {
-        <li [appReveal]="i">
-          <span class="r-ico" aria-hidden="true"><app-icon [name]="d.icon" [size]="20" /></span>
-          <h3>{{ d.title }}</h3>
-          <p>{{ d.text }}</p>
+    <ul class="reasons">
+      @for (r of reasons; track r.title) {
+        <li>
+          <span class="r-ico" aria-hidden="true"><app-icon [name]="r.icon" [size]="20" /></span>
+          <h3>{{ r.title }}</h3>
+          <p>{{ r.text }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section ground-dark academy" aria-labelledby="acad-t">
+  <div class="container acad-grid">
+    <div class="acad-text">
+      <p class="mono-label"><app-icon name="graduation" [size]="16" /> SoftSpark Academy</p>
+      <h2 id="acad-t">Aprende tecnología. Construye el futuro.</h2>
+      <p>Cinco rutas gratuitas de Java backend con {{ totalLessons }} lecciones, ejemplos que se ejecutan en el navegador y evaluaciones. Para equipos, mentorías y capacitaciones a medida.</p>
+      <div class="acad-ctas">
+        <a routerLink="/academia" class="btn btn-primary btn-lg">Explorar cursos <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+        <a routerLink="/academia" fragment="empresas" class="btn btn-secondary btn-lg">Capacitar a mi equipo</a>
+      </div>
+    </div>
+    <ol class="courses">
+      @for (c of courses; track c.id; let i = $index) {
+        <li>
+          <a [href]="c.url" target="_blank" rel="noopener" class="course">
+            <span class="c-n" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <span class="c-body">
+              <span class="c-title">{{ c.title }}</span>
+              <span class="c-meta">{{ c.level }} · {{ c.lessons }} lecciones</span>
+            </span>
+            <app-icon name="arrow-up-right" [size]="18" class="c-go" />
+            <span class="sr-only">(se abre en otra pestaña)</span>
+          </a>
         </li>
       }
     </ol>
   </div>
 </section>
 
-<section class="section-tight tech" aria-labelledby="tech-t">
-  <div class="container">
-    <h2 id="tech-t" class="tech-title">Con qué construimos</h2>
-    <ul class="stack">
-      @for (g of tech; track g.id) {
-        @for (t of g.items; track t.name) {
-          <li [class.explore]="t.level === 'exploracion'">{{ t.name }}@if (t.level === 'exploracion') {<span class="sr-only">, en exploración</span>}</li>
-        }
+<section class="close" aria-labelledby="close-t">
+  <div class="container close-in">
+    <h2 id="close-t">¿Tienes un desafío tecnológico? <span class="grad">Construyamos la solución.</span></h2>
+    <p>Cuéntanos qué quieres lograr. Te respondemos con preguntas concretas y una propuesta de alcance.</p>
+    <div class="close-ctas">
+      <a routerLink="/contacto" class="btn btn-primary btn-lg">Solicitar cotización <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+      @if (mailto) {
+        <a [href]="mailto" class="btn btn-secondary btn-lg"><app-icon name="mail" [size]="18" /> Contactar con SoftSpark</a>
       }
-    </ul>
-    <p class="stack-note">Las que aparecen atenuadas aún las exploramos, y lo decimos en cada propuesta.</p>
+    </div>
+    @if (site.email) {
+      <p class="direct">Contacto directo: <a [href]="'mailto:' + site.email" class="link">{{ site.email }}</a></p>
+    }
   </div>
 </section>

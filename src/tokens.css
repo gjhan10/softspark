@@ -1,40 +1,45 @@
-/* Hallmark · theme: custom · idea: "el producto en escena: el software real que construimos, mostrado en grande y listo para probar" · vibe: "un estudio de producto, oscuro donde está el producto, claro donde se lee" · genre: modern-minimal · redesign: full
- * paper: pure white over zinc neutrals · accent: electric blue from the lion mark, committed on actions, links and the glow behind the product (two dark stages a page at most) · display: Clash Display · body: Hanken Grotesk · outlier: JetBrains Mono for code and machine values
- * hero: Stage (/), a centred headline on a dark rounded stage over the Lab dashboard in perspective, two demos behind it; Banner (/servicios), Banner (/soluciones), Banner (/proyectos), Banner (/lab), Banner (/planes), Banner (/proceso), Banner (/preguntas-frecuentes), Banner (/contacto), Banner (/que-necesito), Banner (/privacidad) · nav: edge-aligned · footer: letter close
- * imagery: the product, captured from the Lab · signature: the dashboard rising out of the dark stage, flattening as you scroll · job: hire
- * axes: mixed/display-heavy/neutral-blue · posture: committed · contrast: pass · fold: pass · modes: light+dark · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E4 S4 R4 V5 · weakest: S, a centred hero is the common shape; the perspective product and the side demos make it this studio's */
-/* Hallmark · theme override · no ASCII field and no grid behind any section; one teal glow on the dark stages and nothing else · the owner asked for no grids and chose the product-led dark stage */
-/* Hallmark · waive 83 · the pictures on the home page are captures of the studio's own software, not photographs · the owner chose a product-led page where the software is the proof */
-/* Hallmark · waive 44c · Banner head on the interior pages (servicios, proyectos, planes, proceso, contacto) · each interior page opens straight into its catalogue, table or form on the first screen */
-/* Hallmark · waive 79 · Banner head ending above its content band on interior pages · the space under the page head is the gap before the catalogue, not a dead hero */
-/* Hallmark · waive 77 · the closing cta band is one head, one line and two actions · it repeats the quote action once per page, after the content */
-/* Hallmark · answered F20 · seven demos, five concepts and four facts are the real counts; nothing is invented to fill a row */
+/* SoftSpark 3 · Software Engineering & Digital Solutions
+ * Paleta de marca: Midnight #080F1C, Navy #111D32, Electric Blue #267BFF, Violet #8057F5, Cyan #45D5E8, blanco y #F5F7FB.
+ * Tipografías: Space Grotesk (titulares), Inter (texto e interfaz), JetBrains Mono (detalles técnicos);
+ * se alojan en public/fonts y se declaran en index.html (las rutas relativas respetan la base /softspark/).
+ * Reglas: secciones claras y oscuras alternadas, sin cuadrículas de fondo (como mucho un SVG propio y sutil),
+ * el azul es el único color de acción; violeta y cian solo en degradados e ilustraciones. */
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
-  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --text-display-s: clamp(2.25rem, 3vw + 0.75rem, 3.5rem); --text-display: clamp(2.375rem, 3.4vw + 1rem, 4.25rem);
+  --text-section: clamp(1.875rem, 1.8vw + 1rem, 3rem); --text-title: clamp(1.25rem, 0.5vw + 1rem, 1.5rem); --text-lead: clamp(1.0625rem, 0.3vw + 1rem, 1.25rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --dur-micro: 140ms; --dur-short: 240ms; --dur-long: 420ms;
+  --color-error: #c8322b; --color-success: #157a4a;
+  --container: 1440px; --gutter: 80px; --gap-columns: 24px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(100% 0 0); --color-paper-2: oklch(98.4% 0.002 265); --color-paper-3: oklch(96.2% 0.003 265);
-  --color-ink: oklch(16.5% 0.006 265); --color-ink-2: oklch(37% 0.008 265); --color-muted: oklch(52% 0.01 265);
-  --color-rule: oklch(92.5% 0.003 265); --color-rule-2: oklch(86.5% 0.005 265);
-  --color-graphite: oklch(16.5% 0.006 265); --color-graphite-2: oklch(22% 0.007 265); --color-graphite-ink: oklch(97% 0.002 265); --color-graphite-muted: oklch(72% 0.008 265);
-  --color-accent: oklch(54% 0.2 258); --color-accent-2: oklch(76% 0.13 240); --color-accent-wash: oklch(96.5% 0.02 258); --color-accent-ink: oklch(100% 0 0); --color-focus: oklch(54% 0.2 258);
-  --color-accent-deep: oklch(48% 0.19 260); --color-accent-edge: oklch(41% 0.17 262);
-  --color-field: oklch(16.5% 0.006 265); --color-field-2: oklch(21% 0.008 265); --color-field-ink: oklch(98% 0.002 265); --color-field-muted: oklch(74% 0.008 265);
-  --color-key-face: oklch(100% 0 0); --color-key-edge: oklch(84% 0.005 265);
-  --font-heading: "Clash Display", "Hanken Grotesk", system-ui, sans-serif; --font-display: "Hanken Grotesk", system-ui, sans-serif; --font-body: "Hanken Grotesk", system-ui, sans-serif;
-  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px;
-  --rule-hair: 1px; --shadow-card: 0 1px 2px oklch(16.5% 0.006 265 / 0.06);
-  --shadow-key: 0 3px 0 0 var(--color-key-edge), 0 6px 8px -4px oklch(16.5% 0.006 265 / 0.18), inset 0 1px 0 oklch(100% 0 0 / 0.9);
-  --shadow-key-accent: 0 3px 0 0 var(--color-accent-edge), 0 6px 10px -4px oklch(40% 0.17 260 / 0.4), inset 0 1px 0 oklch(100% 0 0 / 0.2);
-  --shadow-key-press: inset 0 1px 2px oklch(16.5% 0.006 265 / 0.16);
-  --tracking-display: -0.02em; --display-weight: 600;
+
+  /* Marca */
+  --midnight: #080f1c; --navy: #111d32; --navy-2: #18263f; --navy-line: #22324f;
+  --brand-blue: #267bff; --brand-violet: #8057f5; --brand-cyan: #45d5e8;
+  --brand-line: linear-gradient(90deg, #267bff, #8057f5 55%, #45d5e8);
+
+  /* Superficies claras */
+  --color-paper: #ffffff; --color-paper-2: #f5f7fb; --color-paper-3: #ebf0f7;
+  --color-ink: #0b1526; --color-ink-2: #384357; --color-muted: #586377;
+  --color-rule: #e2e7ef; --color-rule-2: #cbd3df;
+  /* Escenario oscuro (secciones Midnight) */
+  --color-graphite: var(--midnight); --color-graphite-2: var(--navy); --color-graphite-ink: #eef3fb; --color-graphite-muted: #a3b0c5;
+  /* Acción: el azul eléctrico, un punto más oscuro para que el texto blanco pase AA */
+  --color-accent: #1f68f0; --color-accent-2: #45d5e8; --color-accent-wash: #eaf1ff; --color-accent-ink: #ffffff; --color-focus: #1f68f0;
+  --color-accent-deep: #1656cc; --color-accent-edge: #1248ad;
+  --color-field: var(--midnight); --color-field-2: var(--navy); --color-field-ink: #eef3fb; --color-field-muted: #a3b0c5;
+  --color-key-face: #ffffff; --color-key-edge: #cbd3df;
+
+  --font-heading: 'Space Grotesk', 'Space Grotesk Fallback', system-ui, sans-serif;
+  --font-display: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-outlier: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  --radius-card: 16px; --radius-input: 10px; --radius-pill: 999px;
+  --rule-hair: 1px; --shadow-card: 0 1px 2px rgb(11 21 38 / 0.05);
+  --shadow-key: none; --shadow-key-accent: none; --shadow-key-press: none;
+  --tracking-display: -0.03em; --display-weight: 600;
 }

@@ -1,0 +1,156 @@
+<header class="page-head">
+  <div class="container head-grid hero">
+    <div class="hero-copy">
+      <span class="ac-mark">
+        <span class="ac-badge"><app-icon name="graduation" [size]="20" /></span>
+        <span class="ac-name">SoftSpark <strong>Academy</strong></span>
+      </span>
+      <h1>Aprende tecnología. Construye el futuro.</h1>
+      <p class="lead">La línea educativa de SoftSpark: rutas gratuitas de Java backend con ejemplos ejecutables, mentorías uno a uno y capacitaciones para equipos de empresa.</p>
+      <div class="head-ctas">
+        <a routerLink="/academia" fragment="cursos" class="btn btn-primary btn-lg">Ver los cursos <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+        <a routerLink="/academia" fragment="empresas" class="btn btn-secondary btn-lg">Capacitar a mi equipo</a>
+      </div>
+    </div>
+
+    <nav class="route" aria-labelledby="route-t">
+      <div class="route-head">
+        <span id="route-t" class="mono">Ruta de aprendizaje</span>
+        <span class="mono dim">java-backend</span>
+      </div>
+      <ol>
+        @for (p of path; track p.id) {
+          <li [style.--depth]="p.depth" [class.child]="p.depth > 0">
+            <a [routerLink]="'/academia'" [fragment]="'c-' + p.id">
+              <span class="r-title">{{ p.course.title }}</span>
+              <span class="r-count mono">{{ p.course.lessons }} lecciones</span>
+            </a>
+          </li>
+        }
+      </ol>
+      <dl class="route-stats">
+        <div><dt>Cursos</dt><dd>{{ courses.length }}</dd></div>
+        <div><dt>Lecciones</dt><dd>{{ totalLessons }}</dd></div>
+        <div><dt>Evaluaciones</dt><dd>{{ totalEvaluations }}</dd></div>
+        <div><dt>Precio</dt><dd>Gratis</dd></div>
+      </dl>
+    </nav>
+  </div>
+</header>
+
+<section class="section" id="cursos" aria-labelledby="cursos-t">
+  <div class="container">
+    <div class="sec-head">
+      <span class="mono-label">Cursos</span>
+      <h2 id="cursos-t">Cursos gratuitos de backend</h2>
+      <p>Rutas completas publicadas en el sitio de {{ site.founder }}, fundador de SoftSpark. Empiezas cuando quieras y avanzas a tu ritmo, sin crear una cuenta.</p>
+    </div>
+
+    <ul class="format" aria-label="Formato de los cursos">
+      <li><app-icon name="clock" [size]="20" /><span><strong>Modalidad</strong>{{ format.modality }}</span></li>
+      <li><app-icon name="check" [size]="20" /><span><strong>Acceso</strong>{{ format.price }}</span></li>
+      <li><app-icon name="code" [size]="20" /><span><strong>Práctica</strong>{{ format.practice }}</span></li>
+    </ul>
+
+    <ol class="courses">
+      @for (c of courses; track c.id; let i = $index) {
+        <li class="card-ac course" [id]="'c-' + c.id">
+          <div class="c-main">
+            <div class="c-top">
+              <span class="mono c-num">Curso {{ pad(i) }}</span>
+              <span class="mono c-level">{{ c.level }}</span>
+            </div>
+            <h3>{{ c.title }}</h3>
+            <p class="c-desc">{{ c.desc }}</p>
+            <ul class="tags" aria-label="Temas clave">
+              @for (t of c.tags; track t) {
+                <li class="chip-tech">{{ t }}</li>
+              }
+            </ul>
+            <details class="syllabus">
+              <summary>Temario: {{ c.modules.length }} módulos <app-icon name="chevron-down" [size]="18" class="chev" /></summary>
+              <ol>
+                @for (m of c.modules; track m) {
+                  <li>{{ m }}</li>
+                }
+              </ol>
+            </details>
+          </div>
+          <div class="c-side">
+            <dl class="facts">
+              <div><dt>Requisitos</dt><dd>{{ c.requires }}</dd></div>
+              <div><dt>Lecciones</dt><dd>{{ c.lessons }}</dd></div>
+              <div><dt>Evaluaciones</dt><dd>{{ c.evaluations }}</dd></div>
+              <div><dt>Modalidad</dt><dd>{{ format.modality }}</dd></div>
+              <div><dt>Acceso</dt><dd>{{ format.price }}</dd></div>
+            </dl>
+            <a class="btn btn-secondary go" [href]="c.url" target="_blank" rel="noopener" [attr.aria-label]="'Ir al curso ' + c.title + ' (se abre en una pestaña nueva)'">
+              Ir al curso <app-icon name="arrow-up-right" [size]="18" class="icon-shift" />
+            </a>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+@if (company; as o) {
+  <section class="section ground-dark" id="empresas" aria-labelledby="empresas-t">
+    <div class="container split">
+      <div class="co-copy">
+        <span class="mono-label">Para empresas</span>
+        <h2 id="empresas-t">{{ o.title }}</h2>
+        <p class="lead">{{ o.text }}</p>
+        <ul class="check-list">
+          @for (p of o.points; track p) {
+            <li><app-icon name="check" [size]="16" /> {{ p }}</li>
+          }
+        </ul>
+        <div class="head-ctas">
+          <a routerLink="/contacto" [queryParams]="{ tipo: 'capacitacion' }" class="btn btn-primary btn-lg">Consultar una capacitación <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+        </div>
+      </div>
+      <div class="co-side">
+        <h3>Temas que podemos cubrir</h3>
+        <ul class="topics">
+          @for (t of topics; track t) {
+            <li class="chip-tech">{{ t }}</li>
+          }
+        </ul>
+        <p class="note">El temario, la duración y el precio se definen contigo según el stack y el nivel del equipo. Te enviamos una propuesta antes de empezar.</p>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="section ground-alt" aria-labelledby="more-t">
+  <div class="container">
+    <div class="sec-head">
+      <span class="mono-label">Formatos a consultar</span>
+      <h2 id="more-t">Mentorías y workshops</h2>
+      <p>Para cuando necesitas a alguien que revise tu caso concreto o un taller práctico sobre un tema. Fechas y condiciones se acuerdan al consultar.</p>
+    </div>
+    <div class="offers">
+      @for (o of others; track o.id) {
+        <article class="card-ac offer" [id]="o.id" [attr.aria-labelledby]="o.id + '-t'">
+          <span class="o-icon"><app-icon [name]="offerIcon[o.id] ?? 'graduation'" [size]="22" /></span>
+          <h3 [id]="o.id + '-t'">{{ o.title }}</h3>
+          <p>{{ o.text }}</p>
+          <ul class="check-list">
+            @for (p of o.points; track p) {
+              <li><app-icon name="check" [size]="16" /> {{ p }}</li>
+            }
+          </ul>
+          <a routerLink="/contacto" [queryParams]="{ tipo: 'capacitacion' }" class="link o-link">Consultar {{ o.id === 'mentorias' ? 'una mentoría' : 'un workshop' }} <app-icon name="arrow-right" [size]="16" class="arrow" /></a>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<app-cta-band
+  title="¿Quieres formar a tu equipo?"
+  text="Cuéntanos qué tecnologías usa tu equipo y qué quiere aprender. Te proponemos un temario y una modalidad."
+  action="Consultar una capacitación"
+  tipo="capacitacion"
+/>

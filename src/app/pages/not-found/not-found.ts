@@ -9,22 +9,22 @@ import { Icon } from '../../shared/icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page-head nf">
-      <div class="container">
-        <span class="code">404</span>
+      <div class="container head-grid">
+        <span class="mono-label">Error 404</span>
         <h1>Esta página no existe</h1>
         <p class="lead">Puede que el enlace esté mal escrito o que la página se haya movido.</p>
         <div class="btns">
           <a routerLink="/" class="btn btn-primary"><app-icon name="arrow-left" [size]="18" /> Ir al inicio</a>
-          <a routerLink="/soluciones" class="btn btn-secondary">Ver soluciones</a>
-          <a routerLink="/contacto" class="btn btn-ghost">Contacto</a>
+          <a routerLink="/servicios" class="btn btn-secondary">Ver servicios</a>
         </div>
+        <p class="more">También puedes ir a <a routerLink="/soluciones" class="link">soluciones</a>, <a routerLink="/proyectos" class="link">proyectos</a> o <a routerLink="/contacto" class="link">contacto</a>.</p>
       </div>
     </section>
   `,
   styles: `
     .nf { min-height: 70vh; border-bottom: 0; }
-    .code { font: 600 clamp(4rem, 12vw, 7rem)/1 var(--font-display); color: var(--accent); }
-    .btns { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+    .btns { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+    .more { color: var(--text-2); }
   `,
 })
 export class NotFound {

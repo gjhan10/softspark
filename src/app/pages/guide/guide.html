@@ -77,7 +77,30 @@
   </div>
 </section>
 
-<section class="section" id="cuestionario" aria-labelledby="wz-t">
+<section class="section" aria-labelledby="more-t">
+  <div class="container">
+    <div class="sec-head">
+      <span class="mono-label">Más allá de un sistema nuevo</span>
+      <h2 id="more-t">¿Tu caso no es construir algo desde cero?</h2>
+      <p>Si ya tienes un sistema, debes tomar una decisión técnica o quieres formar a tu equipo, estas áreas encajan mejor. Spark Assistant también las sugiere.</p>
+    </div>
+    <ul class="more">
+      @for (a of otherAreas; track a.slug) {
+        <li>
+          <a class="card more-card lift" [routerLink]="a.path">
+            <span class="ico"><app-icon [name]="a.icon" [size]="20" /></span>
+            <span class="mono-label">{{ a.label }}</span>
+            <h3>{{ a.name }}</h3>
+            <p>{{ a.summary }}</p>
+            <span class="go">{{ a.slug === 'academia' ? 'Ver la academia' : 'Ver el servicio' }} <app-icon name="arrow-right" [size]="16" class="icon-shift" /></span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt" id="cuestionario" aria-labelledby="wz-t">
   <div class="container wz">
     <div class="section-head">
       <h2 id="wz-t">Encuentra la solución adecuada en siete preguntas</h2>

@@ -1,44 +1,50 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Seo } from '../../core/seo.service';
 import { PROCESS } from '../../data/process.data';
 import { CtaBand } from '../../shared/cta-band/cta-band';
-import { Icon, IconName } from '../../shared/icon/icon';
-import { Reveal } from '../../shared/reveal/reveal';
-
-const STEP_ICONS: IconName[] = ['users', 'search', 'file', 'layers', 'code', 'shield', 'trending'];
+import { Icon } from '../../shared/icon/icon';
 
 @Component({
   selector: 'app-process',
-  imports: [Icon, CtaBand, Reveal],
+  imports: [Icon, CtaBand],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-head">
       <div class="container">
-        <h1>De la primera conversación a un producto que evoluciona</h1>
-        <p class="lead">Siete etapas, cada una con un entregable concreto que revisas antes de pasar a la siguiente.</p>
+        <h1>Una metodología en siete fases</h1>
+        <p class="lead">De la primera conversación a un sistema que sigue evolucionando. Cada fase termina con un entregable que revisas antes de pasar a la siguiente.</p>
       </div>
     </header>
 
-    <section class="container section">
-      <h2 class="sr-only">Etapas del proceso</h2>
-      <ol class="timeline" #timeline>
-        <li class="rail" aria-hidden="true"><span class="fill"></span></li>
+    <section class="container section" aria-labelledby="phases-t">
+      <div class="sec-head">
+        <span class="mono-label">Metodología SoftSpark</span>
+        <h2 id="phases-t">Fases del proyecto</h2>
+        <p>El orden es el mismo en un sitio web, un sistema empresarial o una integración; lo que cambia es la profundidad de cada fase.</p>
+      </div>
+      <ol class="phases">
         @for (s of steps; track s.title; let i = $index) {
-          <li class="step" appReveal>
-            <span class="node" aria-hidden="true"><app-icon [name]="icon(i)" [size]="20" /></span>
-            <div class="body">
-              <h3>{{ s.title }}</h3>
+          <li class="phase" [id]="'fase-' + (i + 1)">
+            <div class="idx">
+              <span class="n" aria-hidden="true">{{ number(i) }}</span>
+              <span class="mono-label" lang="en">{{ s.label }}</span>
+            </div>
+            <div class="main">
+              <h3><span class="sr-only">Fase {{ i + 1 }}: </span>{{ s.title }}</h3>
               <p>{{ s.desc }}</p>
-              <p class="out"><span class="out-label">Qué recibes</span> {{ s.output }}</p>
+            </div>
+            <div class="out">
+              <span class="out-label"><app-icon name="check" [size]="16" /> Entregable</span>
+              <p>{{ s.output }}</p>
             </div>
           </li>
         }
       </ol>
     </section>
 
-    <section class="section-tight section-alt" aria-labelledby="need-t">
+    <section class="section-tight ground-alt" aria-labelledby="need-t">
       <div class="container two">
-        <div appReveal>
+        <div>
           <h2 id="need-t">Qué necesitamos de ti</h2>
           <ul class="check-list">
             <li><app-icon name="check" [size]="16" /> Una persona de contacto que pueda tomar decisiones.</li>
@@ -47,8 +53,8 @@ const STEP_ICONS: IconName[] = ['users', 'search', 'file', 'layers', 'code', 'sh
             <li><app-icon name="check" [size]="16" /> Revisiones de cada entrega en los plazos acordados.</li>
           </ul>
         </div>
-        <div appReveal="1">
-          <h2>Lo que conviene saber</h2>
+        <div>
+          <h2 id="know-t">Lo que conviene saber</h2>
           <ul class="check-list">
             <li><app-icon name="info" [size]="16" /> El hosting, el dominio y los servicios de terceros pueden tener costes aparte.</li>
             <li><app-icon name="info" [size]="16" /> Los sistemas con usuarios y datos necesitan backend e infraestructura.</li>
@@ -62,73 +68,46 @@ const STEP_ICONS: IconName[] = ['users', 'search', 'file', 'layers', 'code', 'sh
     <app-cta-band />
   `,
   styles: `
-    .timeline { --p: 1; position: relative; list-style: none; display: grid; gap: var(--s-5); max-width: none; }
-    .rail { position: absolute; left: 27px; top: 28px; bottom: 28px; width: 2px; border-radius: 2px; background: var(--line); }
-    .fill { position: absolute; inset: 0; border-radius: 2px; background: var(--brand-gradient); transform-origin: top; transform: scaleY(var(--p)); }
-    .step { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: var(--s-5); }
-    .node {
-      position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px;
-      border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-3); box-shadow: var(--shadow-1);
-      transition: color var(--t-slow) var(--ease), border-color var(--t-slow) var(--ease), box-shadow var(--t-slow) var(--ease), transform var(--t-slow) var(--ease-out);
+    .phases { list-style: none; display: grid; border-bottom: var(--rule-hair) solid var(--color-rule); }
+    .phase {
+      display: grid; gap: var(--space-md) var(--gap-columns); padding-block: var(--space-xl);
+      border-top: var(--rule-hair) solid var(--color-rule); scroll-margin-top: calc(var(--header-h) + 24px);
     }
-    .step.in .node, :host-context(html:not(.motion-ok)) .node { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); box-shadow: 0 0 0 6px var(--accent-soft), var(--shadow-2); }
-    .body { display: grid; gap: var(--s-2); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-1); }
-    .n { font: 500 var(--fs-label) var(--font-display); letter-spacing: .08em; color: var(--text-3); }
-    .body h3 { font-size: var(--text-title); }
-    .two h2 { font-size: var(--text-section); }
-    .body p { color: var(--text-2); }
-    .body .out { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: baseline; margin-top: var(--s-2); padding-top: var(--s-3); border-top: 1px dashed var(--line-strong); color: var(--text); font-size: var(--fs-sm); font-weight: 500; }
-    .out-label { padding: 2px 8px; border-radius: var(--r-pill); background: var(--ok-soft); color: var(--ok); font: 600 var(--fs-label) var(--font-display); letter-spacing: .06em; }
-    .two { display: grid; gap: var(--s-6); }
-    .two h2 { margin-bottom: var(--s-4); }
-    .two .check-list app-icon { color: var(--accent); }
-    @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 559px) {
-      .step { grid-template-columns: 44px 1fr; gap: var(--s-3); }
-      .node { width: 44px; height: 44px; border-radius: 14px; }
-      .rail { left: 21px; }
+    .idx { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-md); }
+    .n { font: 500 var(--text-2xl) / 1 var(--font-heading); letter-spacing: -0.02em; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+    .main { display: grid; gap: var(--space-xs); align-content: start; }
+    .main h3 { font-size: var(--text-title); }
+    .main p { color: var(--color-ink-2); max-width: 54ch; }
+    .out { display: grid; gap: var(--space-2xs); align-content: start; padding: var(--space-md); border-radius: var(--radius-input); background: var(--color-paper-2); }
+    .out-label { display: inline-flex; align-items: center; gap: var(--space-xs); font: 500 var(--text-xs) / 1.4 var(--font-outlier); color: var(--color-accent); }
+    .out p { color: var(--color-ink); }
+    .phase:first-child .n { color: var(--color-accent); }
+    @media (min-width: 1000px) {
+      .phase { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); }
+      .idx { flex-direction: column; gap: var(--space-sm); }
+      .n { font-size: var(--text-3xl); }
     }
+    .two { display: grid; gap: var(--space-xl); }
+    .two h2 { font-size: var(--text-2xl); margin-bottom: var(--space-md); }
+    .two .check-list app-icon { color: var(--color-accent); }
+    @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; column-gap: var(--gap-columns); } }
   `,
 })
 export class Process {
   protected readonly steps = PROCESS;
-  private readonly timeline = viewChild<ElementRef<HTMLElement>>('timeline');
 
   constructor() {
-    inject(Seo).set({
-      title: 'Proceso de trabajo',
-      description: 'Cómo trabaja SoftSpark: conversación inicial, alcance, propuesta, diseño, desarrollo por iteraciones, pruebas, entrega y evolución, con un entregable en cada etapa.',
+    const seo = inject(Seo);
+    seo.set({
+      title: 'Metodología de trabajo',
+      description:
+        'La metodología de SoftSpark en siete fases: descubrimiento y análisis, arquitectura y planificación, diseño UI/UX, desarrollo, pruebas y calidad, despliegue, y mantenimiento y evolución, con un entregable en cada una.',
       path: 'proceso',
     });
-
-    // La línea del timeline se rellena según el avance del scroll.
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      const el = this.timeline()?.nativeElement;
-      const win = el?.ownerDocument.defaultView;
-      if (!el || !win || win.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      let frame = 0;
-      const update = () => {
-        const r = el.getBoundingClientRect();
-        const progress = (win.innerHeight * 0.6 - r.top) / r.height;
-        el.style.setProperty('--p', String(Math.min(1, Math.max(0, progress))));
-      };
-      const onScroll = () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(update);
-      };
-      update();
-      win.addEventListener('scroll', onScroll, { passive: true });
-      win.addEventListener('resize', onScroll, { passive: true });
-      destroyRef.onDestroy(() => {
-        cancelAnimationFrame(frame);
-        win.removeEventListener('scroll', onScroll);
-        win.removeEventListener('resize', onScroll);
-      });
-    });
+    seo.pageData(seo.breadcrumbs([{ name: 'Metodología de trabajo', path: 'proceso' }]));
   }
 
-  protected icon(i: number): IconName {
-    return STEP_ICONS[i % STEP_ICONS.length];
+  protected number(i: number): string {
+    return String(i + 1).padStart(2, '0');
   }
 }

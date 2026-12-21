@@ -11,6 +11,10 @@ export type ProjectType =
   | 'integracion'
   | 'a-medida'
   | 'mantenimiento'
+  | 'arquitectura'
+  | 'auditoria'
+  | 'consultoria'
+  | 'capacitacion'
   | 'otro';
 
 export const PROJECT_TYPES: { id: ProjectType; label: string }[] = [
@@ -26,6 +30,10 @@ export const PROJECT_TYPES: { id: ProjectType; label: string }[] = [
   { id: 'integracion', label: 'Integración entre sistemas' },
   { id: 'a-medida', label: 'Software a medida' },
   { id: 'mantenimiento', label: 'Mantenimiento o mejoras de un producto existente' },
+  { id: 'arquitectura', label: 'Arquitectura de software o bases de datos' },
+  { id: 'auditoria', label: 'Auditoría de software (código, arquitectura o datos)' },
+  { id: 'consultoria', label: 'Consultoría o asesoramiento tecnológico' },
+  { id: 'capacitacion', label: 'Capacitación, mentoría o workshop' },
   { id: 'otro', label: 'Otro / aún no lo sé' },
 ];
 

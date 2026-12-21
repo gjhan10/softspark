@@ -1,0 +1,157 @@
+<header class="page-head">
+  <div class="container head-grid hero">
+    <div class="hero-copy">
+      <span class="mono-label">Software Engineering &amp; Digital Solutions</span>
+      <h1>Ingeniería de software, hecha en Perú</h1>
+      <p class="lead">SoftSpark diseña y construye software a medida, sitios web y arquitectura de datos para empresas y emprendimientos. Hablas directamente con quien diseña y programa tu sistema.</p>
+      <div class="head-ctas">
+        <a routerLink="/contacto" class="btn btn-primary btn-lg">Hablemos de tu proyecto <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+        <a routerLink="/proyectos" class="btn btn-secondary btn-lg">Ver proyectos</a>
+      </div>
+    </div>
+
+    <figure class="profile">
+      <figcaption class="p-head"><span class="mono">softspark.yaml</span><span class="mono dim">perfil</span></figcaption>
+      <pre class="mono"><code><span class="k">estudio</span>: <span class="v">{{ site.name }}</span>
+<span class="k">origen</span>: <span class="v">Perú</span>
+<span class="k">fundador</span>: <span class="v">{{ site.founder }}</span>
+<span class="k">rol</span>: <span class="v">Desarrollador backend Java</span>
+<span class="k">experiencia</span>: <span class="v">desde {{ since }} · {{ years }} años</span>
+<span class="k">enfoque</span>:
+  - <span class="s">Software a medida</span>
+  - <span class="s">Arquitectura y datos</span>
+  - <span class="s">Auditoría y consultoría</span>
+  - <span class="s">Formación</span></code></pre>
+    </figure>
+  </div>
+</header>
+
+<section class="section" aria-labelledby="who-t">
+  <div class="container split">
+    <div class="who">
+      <span class="mono-label">Quién está detrás</span>
+      <h2 id="who-t">Un estudio pequeño, con experiencia de sistemas grandes</h2>
+      <p>SoftSpark es un estudio de ingeniería de software fundado en Perú por {{ site.founder }}, desarrollador backend Java con {{ years }} años de experiencia profesional (desde {{ since }}).</p>
+      <p>Ha trabajado en sistemas del sector bancario: APIs, servicios reactivos y bases de datos en entornos donde la calidad del código, la trazabilidad y el rendimiento se revisan con lupa.</p>
+      <p>De ahí sale nuestra forma de trabajar: diseñar la arquitectura y el modelo de datos antes de programar, documentar las decisiones y entregar código que otro equipo pueda mantener.</p>
+      <a [href]="site.blogUrl" target="_blank" rel="noopener" class="link ext">Conocer a {{ site.founder }} <app-icon name="arrow-up-right" [size]="16" class="arrow" /><span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+    </div>
+    <div class="stack">
+      <h3>Stack principal</h3>
+      <dl>
+        @for (g of stack; track g.group) {
+          <div>
+            <dt>{{ g.group }}</dt>
+            <dd>
+              <ul>
+                @for (t of g.items; track t) {
+                  <li class="chip-tech">{{ t }}</li>
+                }
+              </ul>
+            </dd>
+          </div>
+        }
+      </dl>
+      <p class="note">Si tu proyecto ya usa otro stack, lo evaluamos contigo antes de proponer nada.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section ground-alt" aria-labelledby="mission-t">
+  <div class="container split">
+    <div class="mission">
+      <span class="mono-label">Misión</span>
+      <h2 id="mission-t">Software que resuelve un problema concreto y se puede mantener</h2>
+      <p class="lead">Ayudamos a empresas y emprendimientos a digitalizar lo que hoy hacen a mano, con sistemas bien construidos que crecen sin tener que rehacerse. Y compartimos lo que sabemos a través de la academia.</p>
+    </div>
+    <div>
+      <h3 class="list-t">Qué hacemos</h3>
+      <ul class="areas">
+        @for (a of areas; track a.slug) {
+          <li>
+            <a [routerLink]="a.path">
+              <app-icon [name]="a.icon" [size]="20" class="a-icon" />
+              <span class="a-name">{{ a.name }}</span>
+              <app-icon name="arrow-right" [size]="18" class="arrow" />
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="principles-t">
+  <div class="container">
+    <div class="sec-head">
+      <span class="mono-label">Principios</span>
+      <h2 id="principles-t">Cómo pensamos el trabajo</h2>
+      <p>Lo que puedes esperar en cada proyecto, sin importar su tamaño. El detalle fase por fase está en <a routerLink="/proceso" class="link">el proceso de trabajo</a>.</p>
+    </div>
+    <ul class="principles">
+      @for (r of reasons; track r.title) {
+        <li>
+          <app-icon [name]="r.icon" [size]="22" class="p-icon" />
+          <h3>{{ r.title }}</h3>
+          <p>{{ r.text }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section ground-dark" aria-labelledby="honest-t">
+  <div class="container">
+    <div class="sec-head">
+      <span class="mono-label">Compromisos</span>
+      <h2 id="honest-t">Lo que mostramos es real</h2>
+      <p>Preferimos un portafolio corto y verificable a uno largo e inventado. Estas reglas aplican a todo el sitio.</p>
+    </div>
+    <ul class="commit">
+      @for (c of commitments; track c.title) {
+        <li>
+          <app-icon [name]="c.icon" [size]="20" class="c-icon" />
+          <div>
+            <h3>{{ c.title }}</h3>
+            <p>{{ c.text }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+    <a routerLink="/proyectos" class="link more">Ver proyectos y conceptos <app-icon name="arrow-right" [size]="16" class="arrow" /></a>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="next-t">
+  <div class="container">
+    <h2 id="next-t" class="next-t">Sigue explorando</h2>
+    <ul class="tiles">
+      <li class="tile lift">
+        <app-icon name="workflow" [size]="22" class="t-icon" />
+        <h3><a routerLink="/proceso" class="stretched">Cómo trabajamos</a></h3>
+        <p>{{ phases }} fases, de la primera conversación al acompañamiento después de la entrega.</p>
+        <span class="go" aria-hidden="true">Ver el proceso <app-icon name="arrow-right" [size]="16" /></span>
+      </li>
+      <li class="tile lift">
+        <app-icon name="layers" [size]="22" class="t-icon" />
+        <h3><a routerLink="/proyectos" class="stretched">Proyectos</a></h3>
+        <p>Trabajos publicados y conceptos, cada uno con su etiqueta.</p>
+        <span class="go" aria-hidden="true">Ver proyectos <app-icon name="arrow-right" [size]="16" /></span>
+      </li>
+      <li class="tile lift">
+        <app-icon name="graduation" [size]="22" class="t-icon" />
+        <h3><a routerLink="/academia" class="stretched">SoftSpark Academy</a></h3>
+        <p>Cursos gratuitos de Java backend, mentorías y capacitaciones para equipos.</p>
+        <span class="go" aria-hidden="true">Ir a la academia <app-icon name="arrow-right" [size]="16" /></span>
+      </li>
+      <li class="tile lift">
+        <app-icon name="globe" [size]="22" class="t-icon" />
+        <h3><a [href]="site.blogUrl" target="_blank" rel="noopener" class="stretched">Sitio de {{ site.founder }}<span class="sr-only"> (se abre en una pestaña nueva)</span></a></h3>
+        <p>Artículos, cursos y proyectos personales del fundador.</p>
+        <span class="go" aria-hidden="true">Visitar <app-icon name="arrow-up-right" [size]="16" /></span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<app-cta-band />

@@ -18,8 +18,8 @@ import { Project } from '../../data/projects.data';
     :host { position: relative; display: block; padding: var(--space-xl) var(--space-2xl) var(--space-2xl) var(--space-xl); }
     :host:empty { display: none; }
     img { display: block; width: 100%; height: auto; }
-    .desk { border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); box-shadow: var(--shadow-3); }
-    .mob { position: absolute; right: var(--space-md); bottom: var(--space-md); width: 22%; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); box-shadow: var(--shadow-3); aspect-ratio: 390 / 600; object-fit: cover; object-position: top; }
+    .desk { border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); box-shadow: var(--shadow-2); }
+    .mob { position: absolute; right: var(--space-md); bottom: var(--space-md); width: 22%; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); box-shadow: var(--shadow-2); aspect-ratio: 390 / 600; object-fit: cover; object-position: top; }
   `,
 })
 export class ProjectVisual {

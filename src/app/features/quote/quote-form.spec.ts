@@ -61,6 +61,7 @@ function completeAll(f: ComponentFixture<QuoteForm>) {
   click(f, q(f, 'q-feat-pagos'));
   click(f, q(f, 'q-feat-otros'));
   fill(f, 'q-otherFeatures', 'Inventario');
+  fill(f, 'q-technical', 'Usamos SQL Server');
   next(f);
   click(f, q(f, 'q-extra-responsive'));
   fill(f, 'q-timeline', 'normal');
@@ -77,10 +78,10 @@ describe('QuoteForm', () => {
 
   it('muestra el progreso con el paso actual marcado', async () => {
     const f = await setup();
-    expect(el(f).textContent).toContain('Construyamos tu próximo proyecto.');
+    expect(el(f).textContent).toContain('Arma tu solicitud en cinco pasos');
     const current = el(f).querySelectorAll('[aria-current="step"]');
     expect(current.length).toBe(1);
-    expect(current[0].textContent).toContain('Tipo');
+    expect(current[0].textContent).toContain('Servicio');
   });
 
   it('conserva el plan y el tipo recibidos por la URL', async () => {
@@ -107,9 +108,9 @@ describe('QuoteForm', () => {
   it('no avanza si el paso actual no es válido y muestra el resumen de errores', async () => {
     const f = await setup();
     next(f);
-    expect(heading(f)).toBe('¿Qué quieres construir?');
+    expect(heading(f)).toBe('¿Qué necesitas?');
     expect(el(f).querySelector('.error-summary')).not.toBeNull();
-    expect(el(f).textContent).toContain('Elige el tipo de proyecto');
+    expect(el(f).textContent).toContain('Elige el tipo de servicio');
     click(f, q(f, 'q-type-crm'));
     next(f);
     expect(heading(f)).toBe('Funcionalidades');
@@ -123,7 +124,7 @@ describe('QuoteForm', () => {
     click(f, q(f, 'q-feat-otros'));
     next(f);
     expect(heading(f)).toBe('Funcionalidades');
-    expect(el(f).textContent).toContain('Describe brevemente los otros módulos');
+    expect(el(f).textContent).toContain('desmarca «Otros módulos»');
     click(f, q(f, 'q-feat-otros'));
     next(f);
     expect(heading(f)).toBe('Características y alcance');
@@ -148,14 +149,15 @@ describe('QuoteForm', () => {
     expect(text).toContain('Autenticación, Pagos, Otros módulos');
     expect(text).toContain('Inventario');
     expect(text).toContain('Responsive');
+    expect(text).toContain('Usamos SQL Server');
     expect(text).toContain('No es un presupuesto');
     click(f, el(f).querySelector<HTMLButtonElement>('button[aria-label="Editar Características"]')!);
     expect(heading(f)).toBe('Características y alcance');
     expect(q<HTMLInputElement>(f, 'q-extra-responsive').checked).toBe(true);
     click(f, button(f, 'Volver al resumen'));
     expect(heading(f)).toBe('Resumen de tu proyecto');
-    click(f, el(f).querySelector<HTMLButtonElement>('button[aria-label="Editar Tipo"]')!);
-    expect(heading(f)).toBe('¿Qué quieres construir?');
+    click(f, el(f).querySelector<HTMLButtonElement>('button[aria-label="Editar Servicio"]')!);
+    expect(heading(f)).toBe('¿Qué necesitas?');
   });
 
   it('en modo local prepara el mensaje y nunca lo da por enviado', async () => {
@@ -173,6 +175,7 @@ describe('QuoteForm', () => {
     expect(message).toContain('Ana Pérez');
     expect(message).toContain('Funcionalidades: Autenticación, Pagos, Otros módulos');
     expect(message).toContain('Otros módulos: Inventario');
+    expect(message).toContain('Tecnologías o necesidades técnicas: Usamos SQL Server');
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -187,6 +190,7 @@ describe('QuoteForm', () => {
     expect(body.features).toEqual(['autenticacion', 'pagos', 'otros']);
     expect(body.otherFeatures).toBe('Inventario');
     expect(body.extras).toEqual(['responsive']);
+    expect(body.technical).toBe('Usamos SQL Server');
   });
 
   it('en modo remoto muestra el fallo y permite volver al resumen', async () => {
@@ -200,5 +204,87 @@ describe('QuoteForm', () => {
     expect(text).not.toContain('Solicitud recibida');
     click(f, button(f, 'Volver al resumen'));
     expect(heading(f)).toBe('Resumen de tu proyecto');
+  });
+
+  it('agrupa los servicios por área e incluye los nuevos tipos', async () => {
+    const f = await setup();
+    const areas = Array.from(el(f).querySelectorAll('.area-head')).map((h) => h.textContent ?? '');
+    for (const name of ['Desarrollo de software', 'Desarrollo web', 'Arquitectura y bases de datos', 'Auditoría', 'Consultoría', 'Capacitación']) {
+      expect(areas.some((a) => a.includes(name))).toBe(true);
+    }
+    for (const id of ['arquitectura', 'auditoria', 'consultoria', 'capacitacion', 'landing', 'erp', 'otro']) {
+      expect(q(f, 'q-type-' + id)).not.toBeNull();
+    }
+  });
+
+  it('con ?tipo=auditoria muestra lo que se puede revisar en lugar de módulos de software', async () => {
+    const f = await setup({ tipo: 'auditoria', plan: 'pro' });
+    expect(q<HTMLInputElement>(f, 'q-type-auditoria').checked).toBe(true);
+    next(f);
+    expect(heading(f)).toBe('Qué quieres revisar');
+    expect(q(f, 'q-feat-codigo')).not.toBeNull();
+    expect(q(f, 'q-feat-pagos')).toBeNull();
+    click(f, q(f, 'q-feat-codigo'));
+    click(f, q(f, 'q-feat-base-de-datos'));
+    next(f);
+    expect(heading(f)).toBe('Plazo y presupuesto');
+    expect(q(f, 'q-plan')).toBeNull();
+    expect(q(f, 'q-extra-responsive')).toBeNull();
+    fill(f, 'q-timeline', 'flexible');
+    next(f);
+    fill(f, 'q-name', 'Ana Pérez');
+    fill(f, 'q-email', 'ana@example.com');
+    fill(f, 'q-description', 'Heredamos un sistema y queremos saber en qué estado está.');
+    click(f, q(f, 'q-privacy'));
+    next(f);
+    expect(heading(f)).toBe('Resumen de tu proyecto');
+    const text = el(f).textContent ?? '';
+    expect(text).toContain('Código fuente, Base de datos');
+    expect(text).not.toContain('Características');
+    click(f, button(f, 'Preparar mensaje'));
+    f.detectChanges();
+    const message = q<HTMLTextAreaElement>(f, 'q-message').value;
+    expect(message).toContain('Qué revisar: Código fuente, Base de datos');
+    expect(message).not.toContain('Plan:');
+  });
+
+  it('el paso 2 es opcional también para consultoría y capacitación', async () => {
+    for (const [tipo, title] of [
+      ['consultoria', 'Temas de la consultoría'],
+      ['capacitacion', 'Formato y temas'],
+    ]) {
+      const f = await setup({ tipo });
+      next(f);
+      expect(heading(f)).toBe(title);
+      next(f);
+      expect(heading(f)).toBe('Plazo y presupuesto');
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('al cambiar de servicio descarta las opciones que ya no corresponden', async () => {
+    const f = await setup({ tipo: 'crm' });
+    next(f);
+    click(f, q(f, 'q-feat-pagos'));
+    click(f, q(f, 'q-feat-otros'));
+    fill(f, 'q-otherFeatures', 'Inventario');
+    click(f, button(f, 'Anterior'));
+    click(f, q(f, 'q-type-consultoria'));
+    next(f);
+    expect(heading(f)).toBe('Temas de la consultoría');
+    expect(q<HTMLInputElement>(f, 'q-feat-otros').checked).toBe(false);
+    expect(q(f, 'q-otherFeatures')).toBeNull();
+    next(f);
+    expect(heading(f)).toBe('Plazo y presupuesto');
+  });
+
+  it('limita el texto de tecnologías y muestra el error bajo su campo', async () => {
+    const f = await setup({ tipo: 'crm' });
+    next(f);
+    fill(f, 'q-technical', 'x'.repeat(301));
+    next(f);
+    expect(heading(f)).toBe('Funcionalidades');
+    expect(q<HTMLTextAreaElement>(f, 'q-technical').getAttribute('aria-invalid')).toBe('true');
+    expect(q(f, 'q-tech-err').textContent).toContain('Máximo 300 caracteres');
   });
 });

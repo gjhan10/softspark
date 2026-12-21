@@ -29,3 +29,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 .env
+
+# Comprobaciones locales de diseño
+.taste-skill/

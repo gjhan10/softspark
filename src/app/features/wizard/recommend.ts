@@ -19,9 +19,9 @@ const BASE: Record<RecommendationId, Omit<Recommendation, 'reasons' | 'considera
   'web-standard': { id: 'web-standard', title: 'Web Standard', plan: 'standard', explore: { label: 'Ver el plan Standard', path: '/planes' } },
   'web-pro': { id: 'web-pro', title: 'Web Pro', plan: 'pro', explore: { label: 'Ver el plan Pro', path: '/planes' } },
   'web-premium': { id: 'web-premium', title: 'Web Premium', plan: 'premium', explore: { label: 'Ver el plan Premium', path: '/planes' } },
-  'app-web': { id: 'app-web', title: 'Aplicación web', plan: 'premium', explore: { label: 'Ver aplicaciones web', path: '/servicios' } },
+  'app-web': { id: 'app-web', title: 'Aplicación web', plan: 'premium', explore: { label: 'Ver desarrollo de software', path: '/servicios/desarrollo-de-software' } },
   'erp-crm': { id: 'erp-crm', title: 'ERP / CRM', plan: 'enterprise', explore: { label: 'Ver sistemas de gestión', path: '/soluciones' } },
-  custom: { id: 'custom', title: 'Desarrollo personalizado', plan: 'enterprise', explore: { label: 'Ver software a medida', path: '/servicios' } },
+  custom: { id: 'custom', title: 'Desarrollo personalizado', plan: 'enterprise', explore: { label: 'Ver desarrollo de software', path: '/servicios/desarrollo-de-software' } },
 };
 
 export function recommend(a: Answers): Recommendation {

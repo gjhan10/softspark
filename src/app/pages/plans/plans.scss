@@ -195,10 +195,8 @@ thead th {
 }
 
 .group-row th {
-  font: 500 var(--fs-2xs) var(--font-display);
-  
-  
-  color: var(--cyan);
+  font: 500 var(--text-xs) / 1.4 var(--font-outlier);
+  color: var(--accent);
   background: var(--bg-2);
 }
 
@@ -335,11 +333,13 @@ td {
   color: var(--color-graphite-ink);
   color: #fff;
   font: 600 var(--fs-label)/1.3 var(--font-body);
-  box-shadow: var(--shadow-2);
 }
 
 .custom-link {
   margin-top: var(--s-4);
   color: var(--text-2);
-  font-size: var(--fs-sm);
+}
+
+.custom-link + .custom-link {
+  margin-top: var(--s-2);
 }

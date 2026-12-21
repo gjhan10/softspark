@@ -14,6 +14,7 @@
     </div>
   </div>
 
+  <h2 class="sr-only">Planes</h2>
   <div class="cards" role="radiogroup" aria-label="Plan seleccionado">
     @for (p of visiblePlans(); track p.id; let i = $index) {
       <div
@@ -51,9 +52,10 @@
 
   <div class="selected-bar" aria-live="polite">
     <p>Plan seleccionado: <strong>{{ selectedPlan().name }}</strong>, {{ price(selectedPlan()) }}</p>
-    <a routerLink="/contacto" [queryParams]="{ plan: selected() }" class="btn btn-brand btn-lg">{{ selectedPlan().cta }} <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
+    <a routerLink="/contacto" [queryParams]="{ plan: selected() }" class="btn btn-primary btn-lg">{{ selectedPlan().cta }} <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
   </div>
   <p class="custom-link">¿Ningún plan encaja con tu idea? <a routerLink="/contacto" [queryParams]="{ tipo: 'a-medida', plan: 'enterprise' }" class="link">Solicita una solución personalizada <app-icon name="arrow-right" [size]="16" /></a></p>
+  <p class="custom-link">Los planes son para proyectos web y de software. Las auditorías, la consultoría y las capacitaciones se cotizan según su alcance: <a routerLink="/servicios" class="link">ver servicios <app-icon name="arrow-right" [size]="16" /></a></p>
 </section>
 
 <section class="section-tight section-alt" aria-labelledby="cmp-title">

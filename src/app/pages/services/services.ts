@@ -1,146 +1,196 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Seo } from '../../core/seo.service';
-import { findPlan } from '../../data/plans.data';
-import { SERVICES } from '../../data/services.data';
-import { SOLUTIONS } from '../../data/solutions.data';
-import { Icon } from '../../shared/icon/icon';
-import { Reveal } from '../../shared/reveal/reveal';
+import { ACADEMY_COURSES } from '../../data/academy.data';
+import { AREAS } from '../../data/areas.data';
+import { findSolution } from '../../data/solutions.data';
+import { CtaBand } from '../../shared/cta-band/cta-band';
+import { Icon, IconName } from '../../shared/icon/icon';
+
+interface Block {
+  id: string;
+  icon: IconName;
+  label: string;
+  name: string;
+  text: string;
+  examplesTitle: string;
+  examples: { title: string; text: string }[];
+  more: { path: string; label: string };
+  cta: { label: string; path: string; query?: Record<string, string>; fragment?: string };
+}
+
+function buildBlocks(): Block[] {
+  const blocks: Block[] = AREAS.map((a) => {
+    if (a.slug === 'academia') {
+      return {
+        id: a.slug,
+        icon: a.icon,
+        label: a.label,
+        name: a.name,
+        text: a.intro,
+        examplesTitle: 'Cursos gratuitos',
+        examples: ACADEMY_COURSES.slice(0, 3).map((c) => ({ title: c.title, text: `${c.lessons} lecciones · ${c.level}` })),
+        more: { path: '/academia', label: 'Conocer la academia' },
+        cta: { label: a.cta.label, path: '/academia', fragment: 'cursos' },
+      };
+    }
+    return {
+      id: a.slug,
+      icon: a.icon,
+      label: a.label,
+      name: a.name,
+      text: a.summary,
+      examplesTitle: 'Ejemplos',
+      examples: a.examples.slice(0, 3),
+      more: { path: a.path, label: 'Conocer más' },
+      cta: { label: a.cta.label, path: '/contacto', query: { tipo: a.cta.quoteType } },
+    };
+  });
+
+  const auto = findSolution('automatizacion-de-procesos');
+  if (auto) {
+    // La automatización vive en el catálogo de soluciones; se presenta aquí con la misma anatomía.
+    blocks.splice(5, 0, {
+      id: 'automatizacion',
+      icon: auto.icon,
+      label: 'Process Automation',
+      name: auto.name,
+      text: auto.summary,
+      examplesTitle: 'Cómo funciona',
+      examples: auto.modules.slice(0, 3).map((m) => ({ title: m.name, text: m.desc })),
+      more: { path: '/soluciones/' + auto.slug, label: 'Conocer más' },
+      cta: { label: 'Solicitar automatización', path: '/contacto', query: { tipo: auto.projectType } },
+    });
+  }
+  return blocks;
+}
 
 @Component({
   selector: 'app-services',
-  imports: [RouterLink, Icon, Reveal],
+  imports: [RouterLink, Icon, CtaBand],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-head">
-      <div class="container">
-        <h1>Servicios</h1>
-        <p class="lead">Desde una página que te hace visible hasta un sistema que ordena toda la operación. Elige por dónde empezar.</p>
+      <div class="container head-grid head">
+        <div class="head-copy">
+          <span class="mono-label">Software Engineering &amp; Digital Solutions</span>
+          <h1>Servicios</h1>
+          <p class="lead">Desarrollo de software, web, arquitectura, auditoría y consultoría, más una academia para formar equipos. Cada área tiene su página con alcance, entregables y tecnologías.</p>
+        </div>
+        <nav class="index" aria-label="Áreas en esta página">
+          <ol>
+            @for (b of blocks; track b.id; let i = $index) {
+              <li><a [routerLink]="[]" [fragment]="b.id"><span class="n">{{ pad(i) }}</span>{{ b.name }}</a></li>
+            }
+          </ol>
+        </nav>
       </div>
     </header>
 
-    <div class="container layout">
-      <nav class="toc" aria-label="Servicios en esta página">
-        <span class="toc-title">Detalle por servicio</span>
-        <ul>
-          @for (s of services; track s.id) {
-            <li><a [href]="'servicios#' + s.id" (click)="go($event, s.id)">{{ s.name }}</a></li>
-          }
-        </ul>
-      </nav>
-
-      <div class="list">
-        @for (s of services; track s.id; let i = $index) {
-          <article class="svc" [id]="s.id" [attr.aria-labelledby]="s.id + '-t'" appReveal>
-            <div class="svc-head">
-              <div>
-                <h2 [id]="s.id + '-t'">{{ s.name }}</h2>
-                <p class="tagline">{{ s.tagline }}</p>
+    <section class="section areas" aria-label="Áreas de servicio">
+      <div class="container">
+        @for (b of blocks; track b.id; let i = $index) {
+          <article class="area" [id]="b.id" [attr.aria-labelledby]="b.id + '-t'">
+            <div class="a-head">
+              <div class="a-top">
+                <span class="a-icon"><app-icon [name]="b.icon" [size]="22" /></span>
+                <span class="mono-label">{{ pad(i) }} · {{ b.label }}</span>
+              </div>
+              <h2 [id]="b.id + '-t'">{{ b.name }}</h2>
+              <p class="a-text">{{ b.text }}</p>
+              <div class="a-actions">
+                <a [routerLink]="b.cta.path" [queryParams]="b.cta.query ?? null" [fragment]="b.cta.fragment" class="btn btn-secondary">{{ b.cta.label }}</a>
+                <a [routerLink]="b.more.path" class="link more">{{ b.more.label }} <app-icon name="arrow-right" [size]="16" class="arrow" /></a>
               </div>
             </div>
-            <div class="ba">
-              <p class="was"><span class="side">Hoy</span>{{ s.before }}</p>
-              <p class="now"><span class="side">Con SoftSpark</span>{{ s.benefit }}</p>
-            </div>
-            <dl class="facts">
-              <div><dt>Qué resuelve</dt><dd>{{ s.solves }}</dd></div>
-              <div><dt>Para quién es</dt><dd>{{ s.forWhom }}</dd></div>
-              <div><dt>Tipo de proyecto</dt><dd>{{ s.projectKind }}</dd></div>
-              <div><dt>Plan de referencia</dt><dd><a routerLink="/planes" class="link">{{ plan(s.plan) }}</a></dd></div>
-            </dl>
-            <div class="feat">
-              <h3>Funcionalidades que puede incluir</h3>
-              <ul class="check-list">
-                @for (f of s.features; track f) {
-                  <li><app-icon name="check" [size]="16" /> {{ f }}</li>
+            <div class="a-ex">
+              <h3>{{ b.examplesTitle }}</h3>
+              <ul>
+                @for (e of b.examples; track e.title) {
+                  <li><strong>{{ e.title }}</strong><span>{{ e.text }}</span></li>
                 }
               </ul>
-            </div>
-            @if (related(s.solutionCategory).length) {
-              <div class="rel">
-                <span>Soluciones relacionadas:</span>
-                @for (r of related(s.solutionCategory); track r.slug) {
-                  <a [routerLink]="['/soluciones', r.slug]" class="tag">{{ r.name }}</a>
-                }
-              </div>
-            }
-            <div class="svc-cta">
-              <a routerLink="/contacto" [queryParams]="{ tipo: s.projectType, plan: s.plan }" class="btn btn-primary">Solicitar información <app-icon name="arrow-right" [size]="18" class="icon-shift" /></a>
             </div>
           </article>
         }
       </div>
-    </div>
+    </section>
 
-    <div class="container assist">
-      <p>¿No sabes cuál necesitas? <a routerLink="/que-necesito" class="link">Cuéntaselo a Spark Assistant</a></p>
-    </div>
+    <section class="section-tight ground-alt" aria-labelledby="help-t">
+      <div class="container help">
+        <div>
+          <h2 id="help-t">¿No sabes por dónde empezar?</h2>
+          <p>Cuéntale tu caso a Spark Assistant y te sugiere el tipo de proyecto y las soluciones que encajan. También puedes ver cómo trabajamos, fase por fase.</p>
+        </div>
+        <div class="help-links">
+          <a routerLink="/que-necesito" class="link">Cuéntaselo a Spark Assistant <app-icon name="arrow-right" [size]="16" class="arrow" /></a>
+          <a routerLink="/proceso" class="link">Ver el proceso de trabajo <app-icon name="arrow-right" [size]="16" class="arrow" /></a>
+        </div>
+      </div>
+    </section>
+
+    <app-cta-band />
   `,
   styles: `
-    .ba { display: grid; border-radius: var(--radius-input); overflow: hidden; border: var(--rule-hair) solid var(--color-rule); }
-    .ba p { display: grid; gap: var(--space-2xs); margin: 0; padding: var(--space-md) var(--space-lg); }
-    .ba .side { font-size: var(--text-sm); color: var(--color-muted); }
-    .was { background: var(--color-paper-2); color: var(--color-ink-2); }
-    .now { background: var(--color-field); color: var(--color-field-ink); font-weight: 500; }
-    .now .side { color: var(--color-field-muted); font-weight: 400; }
-    @media (min-width: 700px) { .ba { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-    .assist { padding-bottom: var(--s-8); color: var(--color-ink-2); }
-
-    .layout { display: grid; gap: var(--s-6); padding-block: var(--s-6); }
-    .toc { display: none; }
-    .toc-title { font: 500 var(--fs-2xs) var(--font-display); color: var(--text-3); }
-    .toc ul { list-style: none; display: grid; gap: 2px; margin-top: var(--s-3); border-left: 1px solid var(--line); }
-    .toc a { display: block; padding: var(--s-2) var(--s-4); color: var(--text-2); text-decoration: none; font-size: var(--fs-sm); margin-left: -1px; border-left: 1px solid transparent; }
-    .toc a:hover { color: var(--text); border-left-color: var(--accent); }
-    .list { display: grid; gap: var(--s-5); min-width: 0; }
-    .svc { display: grid; gap: var(--s-5); padding: clamp(20px, 4vw, 36px); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); scroll-margin-top: calc(var(--header-h) + 20px); }
-    .svc:target, .svc:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
-    .svc-head { display: grid; gap: var(--s-4); }
-    .num { font: 500 var(--fs-xs) var(--font-display); color: var(--text-3); }
-    .svc h2 { font-size: var(--text-section); margin: 2px 0 var(--s-2); }
-    .tagline { color: var(--text-2); font-size: var(--fs-md); }
-    .facts { margin: 0; display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-    .facts > div { padding-top: var(--s-3); border-top: 1px solid var(--line); }
-    dt { font: 500 var(--fs-2xs) var(--font-display); color: var(--text-3); margin-bottom: var(--s-2); }
-    dd { margin: 0; color: var(--text-2); }
-    .feat h3 { font-size: var(--fs-base); margin-bottom: var(--s-3); }
-    .feat .check-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-    .rel { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; font-size: var(--fs-sm); color: var(--text-3); }
-    .rel a { text-decoration: none; }
-    .rel a:hover { color: var(--text); border-color: var(--text-3); }
-    .svc-cta { padding-top: var(--s-4); border-top: 1px solid var(--line); }
-    @media (min-width: 1080px) {
-      .layout { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
-      .toc { display: block; position: sticky; top: calc(var(--header-h) + 32px); align-self: start; }
+    .head { display: grid; gap: var(--space-xl); }
+    .head-copy { display: grid; gap: var(--space-lg); justify-items: start; }
+    .index { position: relative; width: 100%; background: var(--color-paper-2); }
+    .index ol { list-style: none; margin: 0; padding: 0; display: grid; border-top: var(--rule-hair) solid var(--color-rule-2); }
+    .index a { display: flex; gap: var(--space-md); align-items: baseline; min-height: 44px; padding: var(--space-xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); text-decoration: none; font-weight: 500; transition: color var(--dur-micro) var(--ease-out); }
+    .index a:hover { color: var(--color-ink); }
+    .index a:hover .n { color: var(--color-accent); }
+    .n { font: 500 var(--text-xs) / 1.6 var(--font-outlier); color: var(--color-muted); }
+    @media (min-width: 1000px) {
+      .head { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: var(--space-2xl); align-items: end; }
     }
+
+    .areas .container { display: grid; }
+    .area { display: grid; gap: var(--space-xl); padding-block: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule); scroll-margin-top: calc(var(--header-h) + 16px); }
+    .area:first-child { padding-top: 0; border-top: 0; }
+    .area:last-child { padding-bottom: 0; }
+    .a-head { display: grid; gap: var(--space-md); justify-items: start; align-content: start; }
+    .a-top { display: flex; align-items: center; gap: var(--space-sm); }
+    .a-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--color-accent-wash); color: var(--color-accent); }
+    .area h2 { font-size: var(--text-2xl); max-width: 20ch; }
+    .a-text { color: var(--color-ink-2); font-size: var(--text-lead); line-height: 1.5; max-width: 50ch; }
+    .a-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-xs); }
+    .more { min-height: 44px; }
+    .arrow { transition: transform var(--dur-micro) var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) { .link:hover .arrow { transform: translateX(3px); } }
+    .a-ex h3 { font: 500 var(--text-xs) / 1.4 var(--font-outlier); letter-spacing: 0.01em; color: var(--color-muted); margin-bottom: var(--space-sm); }
+    .a-ex ul { list-style: none; margin: 0; padding: 0; display: grid; border-top: var(--rule-hair) solid var(--color-rule); }
+    .a-ex li { display: grid; gap: 2px; padding: var(--space-md) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+    .a-ex strong { color: var(--color-ink); font-weight: 600; }
+    .a-ex span { color: var(--color-ink-2); }
+    @media (min-width: 1000px) {
+      .area { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: var(--space-2xl); }
+    }
+    @media (max-width: 559px) {
+      .a-actions { flex-direction: column; align-items: stretch; width: 100%; }
+      .a-actions .btn { width: 100%; white-space: normal; }
+    }
+
+    .help { display: grid; gap: var(--space-lg); }
+    .help h2 { font-size: var(--text-2xl); margin-bottom: var(--space-sm); }
+    .help p { color: var(--color-ink-2); max-width: 56ch; }
+    .help-links { display: grid; gap: var(--space-xs); justify-items: start; align-content: center; }
+    .help-links .link { min-height: 44px; }
+    @media (min-width: 1000px) { .help { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: var(--space-2xl); } }
   `,
 })
 export class Services {
-  protected readonly services = SERVICES;
+  protected readonly blocks = buildBlocks();
 
   constructor() {
     inject(Seo).set({
       title: 'Servicios',
-      description: 'Web esencial, web comercial, aplicaciones web, sistemas empresariales, automatización y software a medida: qué resuelve cada servicio, para quién es y qué incluye.',
+      description:
+        'Desarrollo de software a medida, desarrollo web, arquitectura y bases de datos, auditoría de software, consultoría tecnológica y SoftSpark Academy: qué incluye cada área y cómo empezar.',
       path: 'servicios',
     });
   }
 
-  protected plan(id: Parameters<typeof findPlan>[0]): string {
-    return findPlan(id).name;
-  }
-
-  protected related(category: string) {
-    return SOLUTIONS.filter((s) => s.category === category).slice(0, 3);
-  }
-
-  protected go(event: Event, id: string): void {
-    const el = document.getElementById(id);
-    if (!el) return;
-    event.preventDefault();
-    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    history.replaceState(null, '', `${location.pathname}#${id}`);
-    el.setAttribute('tabindex', '-1');
-    el.focus({ preventScroll: true });
+  protected pad(i: number): string {
+    return String(i + 1).padStart(2, '0');
   }
 }

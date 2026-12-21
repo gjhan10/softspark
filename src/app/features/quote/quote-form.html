@@ -1,17 +1,17 @@
-<div class="quote card">
+<div class="quote">
   <header class="head">
-    <span class="kicker">Configurador de proyecto</span>
-    <h2 class="title">Construyamos tu próximo proyecto.</h2>
+    <span class="mono-label">Configurador de proyecto</span>
+    <h2 class="title">Arma tu solicitud en cinco pasos</h2>
     @if (origin()) {
-      <span class="tag" data-tone="cyan"><app-icon name="compass" [size]="14" /> {{ origin() }}</span>
+      <span class="tag" data-tone="accent"><app-icon name="compass" [size]="14" /> {{ origin() }}</span>
     }
   </header>
 
   @if (stage() === 'form' || stage() === 'review') {
     <nav class="progress" aria-label="Progreso de la solicitud">
-      <p class="progress-now" aria-hidden="true">Paso {{ current() }} de 5: {{ steps[current() - 1].label }}</p>
+      <p class="progress-now" aria-hidden="true">Paso {{ current() }} de 5: {{ stepList()[current() - 1].label }}</p>
       <ol>
-        @for (s of steps; track s.n) {
+        @for (s of stepList(); track s.n) {
           <li [class.done]="s.n < current()" [class.now]="s.n === current()" [attr.aria-current]="s.n === current() ? 'step' : null">
             @if (s.n < current() && s.n < 5) {
               <button type="button" (click)="goTo($any(s.n))">
@@ -20,7 +20,7 @@
               </button>
             } @else {
               <span class="item">
-                <span class="dot">{{ s.n }}</span>
+                <span class="dot">0{{ s.n }}</span>
                 <span class="lbl">{{ s.label }}</span>
               </span>
             }
@@ -34,7 +34,7 @@
     @case ('form') {
       <form class="flow" [formGroup]="form" (ngSubmit)="next()" novalidate>
         <!-- El bloque se recrea al cambiar de paso para animar la entrada del nuevo contenido. -->
-        @for (s of [steps[step() - 1]]; track s.n) {
+        @for (s of [stepList()[step() - 1]]; track s.n) {
         <div class="pane">
           <div class="step-head">
             <h3 #stageHeading tabindex="-1">{{ s.title }}</h3>
@@ -58,11 +58,13 @@
         @switch (step()) {
           @case (1) {
             <fieldset class="group" [attr.aria-describedby]="invalid('projectType') ? 'q-type-err' : null">
-              <legend class="sr-only">Tipo de proyecto (obligatorio)</legend>
-              @for (g of typeGroups; track g.label) {
-                <p class="group-label" aria-hidden="true">{{ g.label }}</p>
+              <legend class="sr-only">Tipo de servicio (obligatorio)</legend>
+              <div class="areas">
+              @for (g of typeGroups; track g.id) {
+                <div class="area" [class.wide]="g.options.length > 1" role="group" [attr.aria-labelledby]="'q-area-' + g.id">
+                <p class="area-head" [id]="'q-area-' + g.id">{{ g.name }} <span class="mono-label" aria-hidden="true">{{ g.label }}</span></p>
                 <div class="options">
-                  @for (t of g.types; track t.id) {
+                  @for (t of g.options; track t.id) {
                     <label class="opt">
                       <input class="vh" type="radio" formControlName="projectType" [value]="t.id" [id]="'q-type-' + t.id" [attr.aria-invalid]="invalid('projectType')" />
                       <span class="face">
@@ -73,16 +75,18 @@
                     </label>
                   }
                 </div>
+                </div>
               }
+              </div>
               @if (invalid('projectType')) { <span class="error" id="q-type-err"><app-icon name="alert" [size]="14" /> {{ errorFor('projectType') }}</span> }
             </fieldset>
           }
 
           @case (2) {
             <fieldset class="group">
-              <legend class="sr-only">Funcionalidades (opcional)</legend>
+              <legend class="sr-only">{{ stepCopy().title }} (opcional)</legend>
               <div class="options">
-                @for (f of features; track f.id) {
+                @for (f of featureOpts(); track f.id) {
                   <label class="opt">
                     <input class="vh" type="checkbox" [id]="'q-feat-' + f.id" [checked]="has('features', f.id)" (change)="toggle('features', f.id, $any($event.target).checked)" />
                     <span class="face">
@@ -96,14 +100,21 @@
             </fieldset>
             @if (has('features', otherId)) {
               <div class="field">
-                <label for="q-otherFeatures">¿Qué otros módulos necesitas? <span aria-hidden="true">*</span></label>
-                <input id="q-otherFeatures" class="input" formControlName="otherFeatures" [attr.aria-invalid]="invalid('otherFeatures')" [attr.aria-describedby]="invalid('otherFeatures') ? 'q-other-err' : null" placeholder="Por ejemplo: inventario, agenda de citas, chat interno" />
+                <label for="q-otherFeatures">{{ stepCopy().otherQuestion }} <span aria-hidden="true">*</span></label>
+                <input id="q-otherFeatures" class="input" formControlName="otherFeatures" [attr.aria-invalid]="invalid('otherFeatures')" [attr.aria-describedby]="invalid('otherFeatures') ? 'q-other-err' : null" [placeholder]="stepCopy().otherPlaceholder" />
                 @if (invalid('otherFeatures')) { <span class="error" id="q-other-err"><app-icon name="alert" [size]="14" /> {{ errorFor('otherFeatures') }}</span> }
               </div>
             }
+            <div class="field">
+              <label for="q-technical">{{ technicalLabel }} <span class="optional">(opcional)</span></label>
+              <textarea id="q-technical" class="input short" formControlName="technical" rows="3" [attr.aria-invalid]="invalid('technical')" [attr.aria-describedby]="invalid('technical') ? 'q-tech-hint q-tech-err' : 'q-tech-hint'"></textarea>
+              <span class="hint" id="q-tech-hint">Por ejemplo: «usamos SQL Server», «hay que integrarlo con SAP» o «el equipo trabaja con Java».</span>
+              @if (invalid('technical')) { <span class="error" id="q-tech-err"><app-icon name="alert" [size]="14" /> {{ errorFor('technical') }}</span> }
+            </div>
           }
 
           @case (3) {
+            @if (!advisory()) {
             <fieldset class="group">
               <legend class="label">Características <span class="optional">(opcional)</span></legend>
               <div class="options">
@@ -119,8 +130,10 @@
                 }
               </div>
             </fieldset>
+            }
 
             <div class="grid">
+              @if (!advisory()) {
               <div class="field">
                 <label for="q-plan">Plan</label>
                 <select id="q-plan" class="input" formControlName="plan" aria-describedby="q-plan-hint">
@@ -131,8 +144,9 @@
                 </select>
                 <span class="hint" id="q-plan-hint"><a routerLink="/planes">Comparar planes</a></span>
               </div>
+              }
 
-              <div class="field">
+              <div class="field" [class.full]="advisory()">
                 <label for="q-timeline">Plazo estimado <span aria-hidden="true">*</span></label>
                 <select id="q-timeline" class="input" formControlName="timeline" [attr.aria-invalid]="invalid('timeline')" [attr.aria-describedby]="invalid('timeline') ? 'q-time-err' : null">
                   <option value="" disabled>Selecciona una opción</option>
@@ -216,7 +230,7 @@
           @for (sec of sections(); track sec.n) {
             <section class="sec" [attr.aria-labelledby]="'sec-' + sec.n">
               <div class="sec-head">
-                <h4 [id]="'sec-' + sec.n"><span class="num">{{ sec.n }}</span> {{ sec.label }}</h4>
+                <h4 [id]="'sec-' + sec.n"><span class="num">0{{ sec.n }}</span> {{ sec.label }}</h4>
                 <button type="button" class="btn btn-ghost btn-sm" (click)="goTo($any(sec.n))" [attr.aria-label]="'Editar ' + sec.label"><app-icon name="pencil" [size]="16" /> Editar</button>
               </div>
               <dl class="summary">

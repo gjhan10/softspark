@@ -1,0 +1,378 @@
+// SoftSpark Academy: misma base que el sitio, con su propia marca (sello con el degradado)
+// y un panel de ruta de aprendizaje. Una sola tarjeta (.card-ac) para cursos y formatos.
+
+.mono { font: 500 var(--text-xs) / 1.4 var(--font-outlier); }
+.dim { color: var(--color-muted); }
+
+.hero {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: center;
+
+  @media (min-width: 1000px) {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: var(--space-2xl);
+  }
+}
+
+.hero-copy {
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
+  min-width: 0;
+
+  h1 { max-width: 15ch; }
+  .lead { max-width: 52ch; }
+}
+
+.head-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+// Sello de la academia
+.ac-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.ac-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(var(--color-paper), var(--color-paper)) padding-box, var(--brand-line) border-box;
+  color: var(--color-accent);
+}
+
+.ac-name {
+  font: 500 var(--text-md) / 1.2 var(--font-heading);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+
+  strong {
+    font-weight: 600;
+    background: var(--brand-line);
+    background-size: 100% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+  }
+}
+
+// Panel de ruta (Navy)
+.route {
+  position: relative;
+  display: grid;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 560px;
+  justify-self: stretch;
+  padding: clamp(18px, 2.6vw, 28px);
+  border-radius: var(--radius-card);
+  background: var(--navy);
+  color: #c4cedd;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--brand-line);
+  }
+
+  @media (min-width: 1000px) { justify-self: end; }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  li {
+    position: relative;
+    padding-left: calc(var(--depth, 0) * 22px);
+  }
+
+  li.child::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--depth, 0) * 22px - 14px);
+    top: 0;
+    width: 10px;
+    height: 50%;
+    border-left: 1px solid #33476b;
+    border-bottom: 1px solid #33476b;
+    border-bottom-left-radius: 4px;
+  }
+
+  a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-input);
+    color: #eef3fb;
+    text-decoration: none;
+    transition: background-color var(--dur-micro) var(--ease-out);
+
+    &:hover { background: var(--navy-2); }
+    &:focus-visible { outline: 2px solid #82b3ff; outline-offset: 0; }
+  }
+
+  .r-title { font-weight: 500; font-size: var(--text-sm); line-height: 1.3; }
+  .r-count { flex: none; color: var(--brand-cyan); }
+}
+
+.route-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  color: #eef3fb;
+
+  .dim { color: #a3b0c5; }
+}
+
+.route-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--navy-line);
+
+  dt { font: 500 0.75rem / 1.3 var(--font-outlier); color: #a3b0c5; }
+  dd { margin: 2px 0 0; font: 600 var(--text-xl) / 1.1 var(--font-heading); color: #eef3fb; }
+
+  @media (max-width: 400px) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-md); }
+}
+
+// Formato
+.format {
+  list-style: none;
+  margin: 0 0 var(--space-xl);
+  padding: 0;
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+
+  li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-rule-2);
+    color: var(--color-ink-2);
+  }
+
+  .icon { color: var(--color-accent); margin-top: 2px; }
+  strong { display: block; color: var(--color-ink); font-weight: 600; }
+}
+
+// Tarjeta de la academia
+.card-ac {
+  position: relative;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.courses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-md);
+}
+
+.course {
+  display: grid;
+  gap: var(--space-lg);
+  scroll-margin-top: calc(var(--header-h) + 16px);
+
+  &:target { border-color: var(--color-accent); }
+
+  @media (min-width: 1000px) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--space-2xl);
+  }
+}
+
+.c-main {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  min-width: 0;
+
+  h3 { font-size: var(--text-xl); }
+}
+
+.c-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.c-num { color: var(--color-accent); }
+.c-level { color: var(--color-muted); }
+.c-desc { color: var(--color-ink-2); max-width: 60ch; }
+
+.tags, .topics {
+  list-style: none;
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.syllabus {
+  margin-top: var(--space-xs);
+  border-top: var(--rule-hair) solid var(--color-rule);
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding-top: var(--space-xs);
+    cursor: pointer;
+    list-style: none;
+    color: var(--color-ink);
+    font-weight: 500;
+
+    &::-webkit-details-marker { display: none; }
+    &:hover { color: var(--color-accent); }
+  }
+
+  .chev { transition: transform var(--dur-short) var(--ease-out); }
+  &[open] .chev { transform: rotate(180deg); }
+
+  ol {
+    margin: var(--space-xs) 0 0;
+    padding-left: 1.5em;
+    display: grid;
+    gap: var(--space-2xs);
+    color: var(--color-ink-2);
+
+    @media (min-width: 700px) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-xl); }
+  }
+
+  li::marker { font: 500 var(--text-xs) var(--font-outlier); color: var(--color-muted); }
+}
+
+.c-side {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: space-between;
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(96px, 2fr) minmax(0, 3fr);
+    gap: var(--space-md);
+    padding: var(--space-xs) 0;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+
+  > div:first-child { border-top: var(--rule-hair) solid var(--color-rule); }
+
+  dt { color: var(--color-muted); font-size: var(--text-sm); }
+  dd { margin: 0; color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; }
+}
+
+.go { justify-self: start; }
+
+// Empresas
+.split {
+  display: grid;
+  gap: var(--space-2xl);
+
+  @media (min-width: 1000px) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+  }
+}
+
+.co-copy {
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
+
+  .lead { max-width: 48ch; }
+}
+
+.co-side {
+  display: grid;
+  gap: var(--space-md);
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+
+  h3 { font-size: var(--text-lg); }
+  .note { color: var(--color-ink-2); font-size: var(--text-sm); }
+}
+
+// Mentorías y workshops
+.offers {
+  display: grid;
+  gap: var(--space-md);
+
+  @media (min-width: 800px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.offer {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  grid-template-rows: auto auto auto 1fr auto;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+
+  h3 { font-size: var(--text-xl); }
+  p { color: var(--color-ink-2); }
+  &:target { border-color: var(--color-accent); }
+}
+
+.o-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-accent-wash);
+  color: var(--color-accent);
+}
+
+.o-link { justify-self: start; min-height: 44px; }
+.arrow { transition: transform var(--dur-micro) var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .o-link:hover .arrow { transform: translateX(3px); }
+}
+
+@media (max-width: 559px) {
+  .head-ctas {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+
+    > .btn { width: 100%; white-space: normal; }
+  }
+
+  .go { justify-self: stretch; }
+}

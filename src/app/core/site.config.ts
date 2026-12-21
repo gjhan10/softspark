@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'SoftSpark',
-  tagline: 'Desarrollo y personalización de software',
+  tagline: 'Ingeniería de software y soluciones digitales',
   siteUrl: 'https://gjhan10.github.io/softspark',
   blogUrl: 'https://gjhan10.github.io/blog-personal/',
   founder: 'Jhan Gutierrez',

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Seo } from '../../core/seo.service';
+import { AREAS } from '../../data/areas.data';
 import { SCENARIOS, SOFTWARE_TYPES } from '../../data/software-types.data';
 import { ASSISTANT_PROVIDER } from '../../features/assistant/assistant.provider';
 import { SparkAssistant } from '../../features/assistant/spark-assistant';
@@ -8,7 +10,7 @@ import { Icon } from '../../shared/icon/icon';
 
 @Component({
   selector: 'app-guide',
-  imports: [Icon, Wizard, SparkAssistant],
+  imports: [RouterLink, Icon, Wizard, SparkAssistant],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './guide.html',
   styleUrl: './guide.scss',
@@ -16,6 +18,8 @@ import { Icon } from '../../shared/icon/icon';
 export class Guide {
   protected readonly types = SOFTWARE_TYPES;
   protected readonly scenarios = SCENARIOS;
+  /** Áreas que no consisten en construir un sistema nuevo. */
+  protected readonly otherAreas = AREAS.filter((a) => ['arquitectura-y-bases-de-datos', 'auditoria-de-software', 'consultoria-tecnologica', 'academia'].includes(a.slug));
   protected readonly localMode = inject(ASSISTANT_PROVIDER).mode === 'reglas';
 
   constructor() {

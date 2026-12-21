@@ -69,7 +69,7 @@ const LAB_INFO: Record<string, { tries: string[] }> = {
     .copy p { color: var(--text-2); font-size: var(--fs-sm); }
     ul { list-style: none; display: grid; gap: 4px; margin-top: var(--s-2); }
     li { display: flex; gap: var(--s-2); align-items: center; font-size: var(--fs-xs); color: var(--text-2); }
-    li app-icon { color: var(--violet); }
+    li app-icon { color: var(--accent); }
     .open { display: inline-flex; align-items: center; gap: var(--s-1); margin-top: var(--s-3); color: var(--accent); font-weight: 600; font-size: var(--fs-sm); }
     .icon-shift { transition: transform var(--t-fast) var(--ease); }
     .demo:hover .icon-shift { transform: translateX(3px); }

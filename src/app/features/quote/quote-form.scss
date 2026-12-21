@@ -6,9 +6,10 @@
 .quote {
   display: grid;
   gap: var(--s-6);
-  padding: clamp(var(--s-4), 4vw, var(--s-8));
-  box-shadow: var(--shadow-2);
-  border-radius: var(--r-xl);
+  padding: clamp(var(--s-4), 4vw, var(--s-7));
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-key-face);
   min-width: 0;
 }
 
@@ -18,17 +19,9 @@
   justify-items: start;
 }
 
-.kicker {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  
-  
-  color: var(--accent);
-}
-
 .title {
-  font-size: var(--text-section);
-  line-height: 1.15;
+  font-size: var(--text-2xl);
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
@@ -116,12 +109,12 @@ h3.small {
     display: grid;
     place-items: center;
     flex: none;
-    width: 24px;
+    width: 30px;
     height: 24px;
     border-radius: var(--r-pill);
     border: 1px solid var(--line-strong);
     background: var(--surface);
-    font-size: var(--fs-xs);
+    font: 500 var(--text-xs) / 1 var(--font-outlier);
     font-variant-numeric: tabular-nums;
   }
 
@@ -163,8 +156,8 @@ h3.small {
   gap: var(--s-1);
 
   p {
-    color: var(--text-3);
-    font-size: var(--fs-sm);
+    color: var(--text-2);
+    max-width: 62ch;
   }
 }
 
@@ -211,22 +204,50 @@ h3.small {
   }
 }
 
-.group-label {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-3);
-  
-  
+/* Paso 1: tipos de servicio agrupados por área. Las áreas con un solo servicio se reparten en dos columnas. */
+.areas {
+  display: grid;
+  gap: var(--s-5) var(--s-4);
+}
 
-  &:not(:first-of-type) {
-    margin-top: var(--s-2);
+.area {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  min-width: 0;
+}
+
+.area-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  font: 500 var(--text-md) / 1.4 var(--font-heading);
+  color: var(--text);
+
+  .mono-label {
+    color: var(--text-3);
+  }
+}
+
+@media (min-width: 720px) {
+  .areas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .area.wide {
+    grid-column: 1 / -1;
+  }
+
+  .area:not(.wide) .options {
+    grid-template-columns: 1fr;
   }
 }
 
 .options {
   display: grid;
   gap: var(--s-2);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
 }
 
 .opt {
@@ -258,7 +279,7 @@ h3.small {
   background: var(--surface);
   color: var(--text-2);
   font-size: var(--fs-sm);
-  line-height: 1.35;
+  line-height: 1.4;
   transition:
     border-color var(--t-fast) var(--ease),
     background-color var(--t-fast) var(--ease),
@@ -317,7 +338,6 @@ h3.small {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--text);
-  box-shadow: var(--shadow-1);
 
   .ico {
     background: var(--accent);
@@ -338,6 +358,10 @@ h3.small {
 .grid {
   display: grid;
   gap: var(--s-5);
+}
+
+textarea.short {
+  min-height: 96px;
 }
 
 .error-summary {
@@ -410,14 +434,8 @@ h3.small {
 }
 
 .num {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--r-pill);
-  background: var(--accent-soft);
+  font: 500 var(--text-xs) / 1 var(--font-outlier);
   color: var(--accent);
-  font-size: var(--fs-xs);
 }
 
 .summary {
@@ -487,5 +505,27 @@ h3.small {
 
   .full {
     grid-column: 1 / -1;
+  }
+}
+
+/* Móvil: botones a todo el ancho, con la acción principal arriba. */
+@media (max-width: 559px) {
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+
+    .next,
+    .right {
+      margin-left: 0;
+    }
+
+    .right {
+      flex-direction: column-reverse;
+    }
+
+    .btn {
+      width: 100%;
+      white-space: normal;
+    }
   }
 }

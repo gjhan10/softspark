@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SITE } from '../../core/site.config';
@@ -6,10 +7,25 @@ import { isPlanId, PLANS } from '../../data/plans.data';
 import { isProjectType, PROJECT_TYPES, ProjectType } from '../../data/project-types';
 import { findSolution } from '../../data/solutions.data';
 import { Icon, IconName } from '../../shared/icon/icon';
-import { buildMessage, buildSubject, EXTRAS, FEATURES, mailtoHref, OTHER_FEATURES_ID, QuoteRequest, QuoteStep, summaryRows, TIMELINES } from './quote.model';
+import {
+  buildMessage,
+  buildSubject,
+  EXTRAS,
+  featureOptions,
+  featureStepCopy,
+  isAdvisoryType,
+  mailtoHref,
+  OTHER_FEATURES_ID,
+  QuoteRequest,
+  QuoteStep,
+  SERVICE_GROUPS,
+  summaryRows,
+  TECHNICAL_LABEL,
+  TIMELINES,
+} from './quote.model';
 import { QuoteService } from './quote.service';
 
-type Field = 'name' | 'email' | 'company' | 'projectType' | 'plan' | 'description' | 'budget' | 'timeline' | 'privacy' | 'otherFeatures';
+type Field = 'name' | 'email' | 'company' | 'projectType' | 'plan' | 'description' | 'budget' | 'timeline' | 'privacy' | 'otherFeatures' | 'technical';
 type Stage = 'form' | 'review' | 'sending' | 'sent' | 'prepared' | 'failed';
 type ListField = 'features' | 'extras';
 
@@ -25,13 +41,21 @@ const REC_LABEL: Record<string, string> = {
 /** Campos que se validan antes de salir de cada paso. */
 const STEP_FIELDS: Record<QuoteStep, Field[]> = {
   1: ['projectType'],
-  2: ['otherFeatures'],
+  2: ['otherFeatures', 'technical'],
   3: ['plan', 'timeline', 'budget'],
   4: ['name', 'company', 'email', 'description', 'privacy'],
 };
 
-export const STEPS: { n: number; label: string; title: string; intro: string }[] = [
-  { n: 1, label: 'Tipo', title: '¿Qué quieres construir?', intro: 'Elige la opción que más se parezca a tu idea. Si dudas, marca «Otro / aún no lo sé».' },
+export interface StepInfo {
+  n: number;
+  label: string;
+  title: string;
+  intro: string;
+}
+
+/** Textos base de cada paso; el 2 y el 3 se adaptan al servicio elegido (ver stepList). */
+export const STEPS: StepInfo[] = [
+  { n: 1, label: 'Servicio', title: '¿Qué necesitas?', intro: 'Elige el tipo de servicio que más se parezca a tu caso, agrupado por área. Si dudas, marca «Otro / aún no lo sé».' },
   { n: 2, label: 'Funcionalidades', title: 'Funcionalidades', intro: 'Marca los módulos que imaginas. Es opcional: lo afinamos juntos después.' },
   { n: 3, label: 'Características', title: 'Características y alcance', intro: 'Cuéntanos qué esperas del resultado, el plan que te interesa y en qué plazo.' },
   { n: 4, label: 'Información', title: 'Tu información', intro: 'Para poder responderte y entender el contexto del proyecto.' },
@@ -51,6 +75,10 @@ const TYPE_ICON: Record<ProjectType, IconName> = {
   automatizacion: 'workflow',
   integracion: 'plug',
   mantenimiento: 'refresh',
+  arquitectura: 'database',
+  auditoria: 'shield',
+  consultoria: 'message',
+  capacitacion: 'graduation',
   otro: 'compass',
 };
 
@@ -69,13 +97,35 @@ const OPTION_ICON: Record<string, IconName> = {
   responsive: 'phone',
   'integraciones-externas': 'link',
   mantenimiento: 'refresh',
+  'diseno-arquitectura': 'layers',
+  microservicios: 'server',
+  'modelo-datos': 'database',
+  'optimizacion-sql': 'gauge',
+  'diseno-apis': 'plug',
+  escalabilidad: 'trending',
+  codigo: 'code',
+  'arquitectura-actual': 'layers',
+  'base-de-datos': 'database',
+  rendimiento: 'gauge',
+  'integraciones-actuales': 'plug',
+  'deuda-tecnica': 'refresh',
+  'seleccion-tecnologias': 'grid',
+  'asesoria-arquitectura': 'layers',
+  planificacion: 'kanban',
+  'revision-proyecto': 'search',
+  'transformacion-digital': 'trending',
+  startup: 'compass',
+  'java-spring': 'code',
+  'arquitectura-microservicios': 'server',
+  mentoria: 'message',
+  'capacitacion-equipo': 'users',
+  workshop: 'graduation',
 };
 
-const TYPE_GROUPS:{ label: string; ids: ProjectType[] }[] = [
-  { label: 'Web', ids: ['landing', 'sitio-corporativo', 'catalogo', 'tienda'] },
-  { label: 'Sistemas', ids: ['aplicacion-web', 'dashboard', 'crm', 'erp', 'a-medida'] },
-  { label: 'Automatización y otros', ids: ['automatizacion', 'integracion', 'mantenimiento', 'otro'] },
-];
+const ADVISORY_STEP_3: Pick<StepInfo, 'title' | 'intro'> = {
+  title: 'Plazo y presupuesto',
+  intro: 'Cuéntanos para cuándo lo necesitas y, si quieres, un presupuesto de referencia.',
+};
 
 @Component({
   selector: 'app-quote-form',
@@ -95,15 +145,27 @@ export class QuoteForm implements OnInit {
   protected readonly site = SITE;
   protected readonly plans = PLANS;
   protected readonly timelines = TIMELINES;
-  protected readonly features = FEATURES;
   protected readonly extras = EXTRAS;
   protected readonly otherId = OTHER_FEATURES_ID;
-  protected readonly steps = STEPS;
+  protected readonly technicalLabel = TECHNICAL_LABEL;
   protected readonly optionIcon = OPTION_ICON;
-  protected readonly typeGroups = TYPE_GROUPS.map((g) => ({
-    label: g.label,
-    types: g.ids.map((id) => ({ id, label: PROJECT_TYPES.find((t) => t.id === id)!.label, icon: TYPE_ICON[id] })),
+  protected readonly typeGroups = SERVICE_GROUPS.map((g) => ({
+    ...g,
+    options: g.types.map((id) => ({ id, label: PROJECT_TYPES.find((t) => t.id === id)!.label, icon: TYPE_ICON[id] })),
   }));
+  /** Tipo elegido en el paso 1; decide las opciones del paso 2 y si se pregunta por plan y características. */
+  protected readonly type = signal<ProjectType | ''>('');
+  protected readonly advisory = computed(() => isAdvisoryType(this.type()));
+  protected readonly featureOpts = computed(() => featureOptions(this.type()));
+  protected readonly stepCopy = computed(() => featureStepCopy(this.type()));
+  protected readonly stepList = computed<StepInfo[]>(() => {
+    const copy = this.stepCopy();
+    return STEPS.map((s) => {
+      if (s.n === 2) return { ...s, label: copy.label, title: copy.title, intro: copy.intro };
+      if (s.n === 3 && this.advisory()) return { ...s, label: 'Plazo', ...ADVISORY_STEP_3 };
+      return s;
+    });
+  });
   protected readonly mode = this.service.mode;
   protected readonly stage = signal<Stage>('form');
   /** Paso visible mientras se completa el formulario (1 a 4); el 5 es la etapa de revisión. */
@@ -116,7 +178,9 @@ export class QuoteForm implements OnInit {
   protected readonly current = computed(() => (this.stage() === 'form' ? this.step() : 5));
   protected readonly rows = computed(() => (this.snapshot() ? summaryRows(this.snapshot()!) : []));
   protected readonly sections = computed(() =>
-    STEPS.slice(0, 4).map((s) => ({ ...s, rows: this.rows().filter((r) => r.step === s.n) })),
+    this.stepList()
+      .slice(0, 4)
+      .map((s) => ({ ...s, rows: this.rows().filter((r) => r.step === s.n) })),
   );
   protected readonly message = computed(() => (this.snapshot() ? buildMessage(this.snapshot()!) : ''));
   protected readonly subject = computed(() => (this.snapshot() ? buildSubject(this.snapshot()!) : ''));
@@ -128,6 +192,7 @@ export class QuoteForm implements OnInit {
     projectType: ['', [Validators.required]],
     features: [[] as string[]],
     otherFeatures: ['', [Validators.maxLength(200)]],
+    technical: ['', [Validators.maxLength(300)]],
     extras: [[] as string[]],
     plan: ['sin-definir'],
     timeline: ['', [Validators.required]],
@@ -140,8 +205,9 @@ export class QuoteForm implements OnInit {
   });
 
   protected readonly fieldLabels: Record<Field, string> = {
-    projectType: 'Tipo de proyecto',
-    otherFeatures: 'Otros módulos',
+    projectType: 'Tipo de servicio',
+    otherFeatures: 'Otros',
+    technical: TECHNICAL_LABEL,
     plan: 'Plan',
     timeline: 'Plazo estimado',
     budget: 'Presupuesto aproximado',
@@ -151,6 +217,23 @@ export class QuoteForm implements OnInit {
     description: 'Descripción del proyecto',
     privacy: 'Aviso de privacidad',
   };
+
+  constructor() {
+    // Al cambiar de servicio se descartan las opciones del paso 2 que ya no corresponden.
+    this.form.controls.projectType.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((value) => {
+      const type = value as ProjectType | '';
+      const sameOptions = featureOptions(type) === featureOptions(this.type());
+      this.type.set(type);
+      // «Otros» existe en todos los grupos, pero su texto solo tiene sentido dentro del mismo tipo de servicio.
+      const allowed = featureOptions(type)
+        .map((o) => o.id)
+        .filter((id) => sameOptions || id !== OTHER_FEATURES_ID);
+      const features = this.form.controls.features;
+      const kept = features.value.filter((id) => allowed.includes(id));
+      if (kept.length !== features.value.length) features.setValue(kept);
+      if (!kept.includes(OTHER_FEATURES_ID)) this.setOtherRequired(false);
+    });
+  }
 
   ngOnInit(): void {
     const plan = this.plan();
@@ -171,7 +254,7 @@ export class QuoteForm implements OnInit {
   }
 
   protected fieldId(name: Field): string {
-    if (name === 'projectType') return `q-type-${this.form.controls.projectType.value || PROJECT_TYPES[0].id}`;
+    if (name === 'projectType') return `q-type-${this.form.controls.projectType.value || SERVICE_GROUPS[0].types[0]}`;
     return `q-${name}`;
   }
 
@@ -184,8 +267,11 @@ export class QuoteForm implements OnInit {
     const e = this.form.controls[name].errors;
     if (!e) return '';
     if (e['required']) {
-      if (name === 'projectType') return 'Elige el tipo de proyecto.';
-      if (name === 'otherFeatures') return 'Describe brevemente los otros módulos o desmarca «Otros módulos».';
+      if (name === 'projectType') return 'Elige el tipo de servicio.';
+      if (name === 'otherFeatures') {
+        const other = this.featureOpts().find((o) => o.id === OTHER_FEATURES_ID)?.label ?? 'Otros';
+        return `Descríbelo brevemente o desmarca «${other}».`;
+      }
       return 'Este campo es obligatorio.';
     }
     if (e['requiredTrue']) return 'Debes aceptar el aviso de privacidad para continuar.';
@@ -213,12 +299,15 @@ export class QuoteForm implements OnInit {
     const c = this.form.controls[list];
     const next = checked ? [...c.value.filter((v) => v !== id), id] : c.value.filter((v) => v !== id);
     c.setValue(next);
-    if (list === 'features' && id === OTHER_FEATURES_ID) {
-      const other = this.form.controls.otherFeatures;
-      other.setValidators(checked ? [Validators.required, Validators.maxLength(200)] : [Validators.maxLength(200)]);
-      if (!checked) other.setValue('');
-      other.updateValueAndValidity();
-    }
+    if (list === 'features' && id === OTHER_FEATURES_ID) this.setOtherRequired(checked);
+  }
+
+  /** «Otros» marcado obliga a describirlo; desmarcado, se vacía el texto. */
+  private setOtherRequired(required: boolean): void {
+    const other = this.form.controls.otherFeatures;
+    other.setValidators(required ? [Validators.required, Validators.maxLength(200)] : [Validators.maxLength(200)]);
+    if (!required) other.setValue('');
+    other.updateValueAndValidity();
   }
 
   /** Valida el paso actual y avanza; desde el paso 4 pasa al resumen. */
@@ -273,19 +362,25 @@ export class QuoteForm implements OnInit {
       return;
     }
     const v = this.form.getRawValue();
-    const features = FEATURES.map((f) => f.id).filter((id) => v.features.includes(id));
+    const type = v.projectType as QuoteRequest['projectType'];
+    const advisory = isAdvisoryType(type);
+    const features = featureOptions(type)
+      .map((f) => f.id)
+      .filter((id) => v.features.includes(id));
     this.snapshot.set({
       name: v.name.trim(),
       email: v.email.trim(),
       company: v.company.trim(),
-      projectType: v.projectType as QuoteRequest['projectType'],
-      plan: v.plan as QuoteRequest['plan'],
+      projectType: type,
+      // Una auditoría, una consultoría o un curso no se cotizan con los planes de desarrollo.
+      plan: advisory ? 'sin-definir' : (v.plan as QuoteRequest['plan']),
       description: v.description.trim(),
       budget: v.budget.trim(),
       timeline: v.timeline as QuoteRequest['timeline'],
       features,
       otherFeatures: features.includes(OTHER_FEATURES_ID) ? v.otherFeatures.trim() : '',
-      extras: EXTRAS.map((x) => x.id).filter((id) => v.extras.includes(id)),
+      technical: v.technical.trim(),
+      extras: advisory ? [] : EXTRAS.map((x) => x.id).filter((id) => v.extras.includes(id)),
     });
     this.setStage('review');
   }
@@ -321,8 +416,7 @@ export class QuoteForm implements OnInit {
 
   protected restart(): void {
     this.form.reset();
-    this.form.controls.otherFeatures.setValidators([Validators.maxLength(200)]);
-    this.form.controls.otherFeatures.updateValueAndValidity();
+    this.setOtherRequired(false);
     this.attempted.set(false);
     this.snapshot.set(null);
     this.copied.set(false);
